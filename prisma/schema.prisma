@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  // Koneksi dengan pooling (Neon "-pooler") untuk aplikasi serverless.
+  url       = env("DATABASE_URL")
+  // Koneksi langsung, khusus untuk migrasi Prisma.
+  directUrl = env("DIRECT_URL")
+}
+
+// Fase 1: hanya satu jenis pengguna, tanpa role.
+// Entitas bisnis (Customer, Booking, dst.) ditambahkan di fase masing-masing.
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
