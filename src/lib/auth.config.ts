@@ -18,13 +18,13 @@ export const authConfig = {
     jwt({ token, user }) {
       if (user) {
         token.id = user.id as string;
-        token.username = user.username;
+        token.username = (user as { username: string }).username;
       }
       return token;
     },
     session({ session, token }) {
-      session.user.id = token.id;
-      session.user.username = token.username;
+      session.user.id = token.id as string;
+      session.user.username = token.username as string;
       return session;
     },
   },
