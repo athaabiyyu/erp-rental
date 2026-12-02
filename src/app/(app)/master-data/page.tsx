@@ -1,7 +1,5 @@
-import { PagePlaceholder } from "@/components/page-placeholder";
-import { requireUser } from "@/lib/session";
+import { redirect } from "next/navigation";
 
-export default async function MasterDataPage() {
-  await requireUser();
-  return <PagePlaceholder href="/master-data" />;
+export default function MasterDataPage() {
+  redirect("/master-data/customers");
 }

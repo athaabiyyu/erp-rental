@@ -10,8 +10,24 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-// Fase 1: hanya satu jenis pengguna, tanpa role.
-// Entitas bisnis (Customer, Booking, dst.) ditambahkan di fase masing-masing.
+enum VendorType {
+  HOTEL
+  TRANSPORTASI
+  WISATA
+}
+
+enum VehicleStatus {
+  TERSEDIA
+  DISEWA
+  SERVIS
+  NONAKTIF
+}
+
+enum BankAccountType {
+  KAS
+  BANK
+}
+
 model User {
   id           String   @id @default(cuid())
   name         String
@@ -19,4 +35,83 @@ model User {
   passwordHash String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+}
+
+model Customer {
+  id            String   @id @default(cuid())
+  name          String
+  contactPerson String?
+  phone         String?
+  email         String?
+  address       String?
+  notes         String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([name])
+  @@index([isActive])
+}
+
+model Driver {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  simNumber String?
+  notes     String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+  @@index([isActive])
+}
+
+model Vendor {
+  id        String     @id @default(cuid())
+  name      String
+  type      VendorType
+  phone     String?
+  address   String?
+  notes     String?
+  isActive  Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([name])
+  @@index([isActive])
+}
+
+model Vehicle {
+  id               String        @id @default(cuid())
+  plate            String        @unique
+  model            String
+  year             Int?
+  capacity         Int?
+  status           VehicleStatus @default(TERSEDIA)
+  taxDueDate       DateTime?     @db.Date
+  stnkDueDate      DateTime?     @db.Date
+  kirDueDate       DateTime?     @db.Date
+  insuranceDueDate DateTime?     @db.Date
+  notes            String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([status])
+}
+
+model BankAccount {
+  id             String          @id @default(cuid())
+  name           String
+  type           BankAccountType
+  bankName       String?
+  accountNumber  String?
+  accountHolder  String?
+  openingBalance BigInt          @default(0)
+  showOnInvoice  Boolean         @default(false)
+  isActive       Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([isActive])
 }
