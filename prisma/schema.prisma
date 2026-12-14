@@ -49,6 +49,8 @@ model Customer {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
+  bookings Booking[]
+
   @@index([name])
   @@index([isActive])
 }
@@ -153,4 +155,39 @@ model DocumentSequence {
   updatedAt  DateTime @updatedAt
 
   @@unique([key, year])
+}
+enum ServiceType {
+  RENTAL
+  TRAVEL
+  TOUR
+}
+
+enum BookingStatus {
+  BARU
+  DIKONFIRMASI
+  BERJALAN
+  SELESAI
+  DIBATALKAN
+}
+
+model Booking {
+  id          String        @id @default(cuid())
+  code        String        @unique
+  customerId  String
+  customer    Customer      @relation(fields: [customerId], references: [id])
+  serviceType ServiceType
+  startDate   DateTime      @db.Date
+  endDate     DateTime      @db.Date
+  destination String
+  status      BookingStatus @default(BARU)
+  notes       String?
+  deletedAt   DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([customerId])
+  @@index([status])
+  @@index([serviceType])
+  @@index([startDate])
+  @@index([deletedAt])
 }

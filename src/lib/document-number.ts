@@ -1,7 +1,7 @@
 // Satu-satunya tempat format nomor dokumen. Ubah format di sini saja.
 // Contoh hasil: INV-2026-0001
 
-export type DocumentKey = "INV" | "QUO";
+export type DocumentKey = "INV" | "QUO" | "BKG";
 
 const TIME_ZONE = "Asia/Jakarta";
 
