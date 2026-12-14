@@ -5,6 +5,7 @@ import {
   FileText,
   LayoutDashboard,
   Receipt,
+  Settings,
   Users,
   Wallet,
   type LucideIcon,
@@ -86,5 +87,13 @@ export const navItems: NavItem[] = [
     icon: BarChart3,
     iconClass: "bg-violet-500 text-white",
     phase: 7,
+  },
+  {
+    href: "/pengaturan",
+    label: "Pengaturan",
+    description: "Data perusahaan untuk kop quotation dan invoice.",
+    icon: Settings,
+    iconClass: "bg-slate-500 text-white",
+    phase: 0,
   },
 ];
