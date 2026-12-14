@@ -8,8 +8,8 @@ const rupiahFormatter = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 0,
 });
 
-export function formatRupiah(amount: number): string {
-  if (!Number.isInteger(amount)) {
+export function formatRupiah(amount: number | bigint): string {
+  if (typeof amount === "number" && !Number.isInteger(amount)) {
     throw new Error("Nilai uang harus integer Rupiah.");
   }
   return rupiahFormatter.format(amount);

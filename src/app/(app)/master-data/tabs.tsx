@@ -9,8 +9,8 @@ const tabs = [
      { href: "/master-data/customers", label: "Customer", ready: true },
      { href: "/master-data/drivers", label: "Driver", ready: true },
      { href: "/master-data/vendors", label: "Vendor", ready: true },
-     { href: "/master-data/vehicles", label: "Kendaraan", ready: false },
-     { href: "/master-data/bank-accounts", label: "Rekening", ready: false },
+     { href: "/master-data/vehicles", label: "Kendaraan", ready: true },
+     { href: "/master-data/bank-accounts", label: "Rekening", ready: true },
 ];
 
 export function MasterDataTabs() {
