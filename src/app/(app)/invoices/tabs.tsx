@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 // `ready: false` = belum dikerjakan; Invoice diaktifkan di Batch 3D.
 const tabs = [
      { href: "/invoices/quotations", label: "Quotation", ready: true },
-     { href: "/invoices/invoices", label: "Invoice", ready: false },
+     { href: "/invoices/invoices", label: "Invoice", ready: true },
 ];
 
 export function InvoicesTabs() {

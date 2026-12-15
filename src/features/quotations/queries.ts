@@ -21,6 +21,9 @@ export type QuotationRow = {
      quotationDate: Date;
      validUntil: Date;
      total: bigint;
+     subtotal: bigint;
+     discount: bigint;
+     hasActiveInvoice: boolean;
      bookingCode: string;
      customerName: string;
      serviceType: ServiceType;
@@ -52,6 +55,7 @@ export async function listQuotations(params: QuotationListParams) {
                     select: { code: true, serviceType: true, customer: { select: { name: true } } },
                },
                groups: { select: { items: { select: { qty: true, unitPrice: true } } } },
+               invoices: { where: { status: "TERBIT", deletedAt: null }, select: { id: true } },
           },
      });
 
@@ -61,6 +65,9 @@ export async function listQuotations(params: QuotationListParams) {
           status: q.status,
           quotationDate: q.quotationDate,
           validUntil: q.validUntil,
+          subtotal: quotationSubtotal(q.groups),
+          discount: q.discount,
+          hasActiveInvoice: q.invoices.length > 0,
           total: quotationTotal(quotationSubtotal(q.groups), q.discount),
           bookingCode: q.booking.code,
           customerName: q.booking.customer.name,

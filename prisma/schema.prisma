@@ -184,6 +184,7 @@ model Booking {
   notes       String?
   deletedAt   DateTime?
   quotations  Quotation[]
+  invoices    Invoice[]
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
@@ -216,7 +217,8 @@ model Quotation {
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
 
-  groups QuotationGroup[]
+  groups   QuotationGroup[]
+  invoices Invoice[]
 
   @@index([bookingId])
   @@index([status])
@@ -246,6 +248,72 @@ model QuotationItem {
   qty         Int
   unitPrice   BigInt
   sortOrder   Int            @default(0)
+
+  @@index([groupId])
+}
+
+enum InvoiceStatus {
+  TERBIT
+  VOID
+}
+
+enum TaxMode {
+  DITAMBAH
+  TERMASUK
+}
+
+model Invoice {
+  id          String        @id @default(cuid())
+  code        String        @unique
+  bookingId   String
+  booking     Booking       @relation(fields: [bookingId], references: [id])
+  quotationId String?
+  quotation   Quotation?    @relation(fields: [quotationId], references: [id])
+  invoiceDate DateTime      @db.Date
+  dueDate     DateTime      @db.Date
+  status      InvoiceStatus @default(TERBIT)
+  discount    BigInt        @default(0)
+  taxEnabled  Boolean       @default(false)
+  taxRateBp   Int?
+  taxMode     TaxMode?
+  notes       String?
+  voidReason  String?
+  voidedAt    DateTime?
+  deletedAt   DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  groups InvoiceGroup[]
+
+  @@index([bookingId])
+  @@index([quotationId])
+  @@index([status])
+  @@index([deletedAt])
+}
+
+model InvoiceGroup {
+  id          String    @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice   @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  periodStart DateTime? @db.Date
+  periodEnd   DateTime? @db.Date
+  serviceName String
+  route       String?
+  sortOrder   Int       @default(0)
+
+  items InvoiceItem[]
+
+  @@index([invoiceId])
+}
+
+model InvoiceItem {
+  id          String       @id @default(cuid())
+  groupId     String
+  group       InvoiceGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  description String
+  qty         Int
+  unitPrice   BigInt
+  sortOrder   Int          @default(0)
 
   @@index([groupId])
 }

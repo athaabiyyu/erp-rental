@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Pencil } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { FilePlus, Pencil } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ServiceTypeBadge } from "@/components/data/status-badge";
 import { QuotationStatusBadge } from "@/components/data/quotation-status-badge";
-import { dateToInputValue, todayJakartaInput } from "@/lib/date-input";
+import { addDaysToInput, dateToInputValue, todayJakartaInput } from "@/lib/date-input";
+import { CreateInvoiceDialog } from "@/features/invoices/create-invoice-dialog";
 import { formatRupiah, formatTanggal } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { DeleteQuotationButton } from "./delete-quotation-button";
@@ -73,6 +74,24 @@ export function QuotationTable({ items, hasFilter }: { items: QuotationRow[]; ha
                                                        <Pencil className="h-4 w-4" />
                                                        Ubah
                                                   </Link>
+                                             )}
+                                             {q.status === "DISETUJUI" && !q.hasActiveInvoice && (
+                                                  <CreateInvoiceDialog
+                                                       quotationId={q.id}
+                                                       quotationCode={q.code}
+                                                       subtotal={q.subtotal.toString()}
+                                                       discount={q.discount.toString()}
+                                                       defaultInvoiceDate={today}
+                                                       defaultDueDate={addDaysToInput(today, 7)}
+                                                  >
+                                                       <Button variant="ghost" size="sm">
+                                                            <FilePlus className="h-4 w-4" />
+                                                            Buat Invoice
+                                                       </Button>
+                                                  </CreateInvoiceDialog>
+                                             )}
+                                             {q.status === "DISETUJUI" && q.hasActiveInvoice && (
+                                                  <span className="px-2 text-xs text-muted-foreground">Sudah ada invoice</span>
                                              )}
                                              <DeleteQuotationButton id={q.id} code={q.code} />
                                         </div>
