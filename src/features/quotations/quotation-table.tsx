@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FilePlus, Pencil } from "lucide-react";
+import { FilePlus, FileText, Pencil } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ServiceTypeBadge } from "@/components/data/status-badge";
@@ -93,6 +93,13 @@ export function QuotationTable({ items, hasFilter }: { items: QuotationRow[]; ha
                                              {q.status === "DISETUJUI" && q.hasActiveInvoice && (
                                                   <span className="px-2 text-xs text-muted-foreground">Sudah ada invoice</span>
                                              )}
+                                             <a
+                                                  href={`/api/quotations/${q.id}/pdf`}
+                                                  className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+                                             >
+                                                  <FileText className="h-4 w-4" />
+                                                  PDF
+                                             </a>
                                              <DeleteQuotationButton id={q.id} code={q.code} />
                                         </div>
                                    </TableCell>

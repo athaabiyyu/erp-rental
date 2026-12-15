@@ -122,7 +122,7 @@ function formatRate(bp: number): string {
      return (bp / 100).toString().replace(".", ",");
 }
 
-function buildKop(company: InvoiceSheetInput["company"]) {
+export function buildKop(company: InvoiceSheetInput["company"]) {
      const clean = (s: string | null) => (s ?? "").trim();
      const join = (parts: string[]) => parts.filter((p) => p !== "").join("  |  ");
      const phone = clean(company.phone);

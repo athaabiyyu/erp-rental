@@ -1,4 +1,4 @@
-import { Ban, FileSpreadsheet, History as HistoryIcon, Wallet } from "lucide-react";
+import { Ban, FileSpreadsheet, FileText, History as HistoryIcon, Wallet } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -110,6 +110,15 @@ export function InvoiceTable({
                                                             Bayar
                                                        </Button>
                                                   </CreatePaymentDialog>
+                                             )}
+                                             {isIssued && (
+                                                  <a
+                                                       href={`/api/invoices/${inv.id}/pdf`}
+                                                       className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+                                                  >
+                                                       <FileText className="h-4 w-4" />
+                                                       PDF
+                                                  </a>
                                              )}
                                              {inv.payments.length > 0 && (
                                                   <PaymentHistoryDialog code={inv.code} payments={inv.payments}>

@@ -2,9 +2,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Bawa logo ke fungsi serverless export Excel di Vercel.
+  // Paket PDF dimuat apa adanya oleh Node, tidak dibundel.
+  serverExternalPackages: ["@react-pdf/renderer"],
+  // Bawa logo ke fungsi serverless export Excel dan PDF di Vercel.
   outputFileTracingIncludes: {
     "/api/invoices/*/excel": ["./public/logo.png"],
+    "/api/invoices/*/pdf": ["./public/logo.png"],
+    "/api/quotations/*/pdf": ["./public/logo.png"],
   },
 };
 
