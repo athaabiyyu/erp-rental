@@ -115,6 +115,8 @@ model BankAccount {
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
+  payments Payment[]
+
   @@index([isActive])
 }
 
@@ -283,7 +285,8 @@ model Invoice {
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
-  groups InvoiceGroup[]
+  groups   InvoiceGroup[]
+  payments Payment[]
 
   @@index([bookingId])
   @@index([quotationId])
@@ -316,4 +319,37 @@ model InvoiceItem {
   sortOrder   Int          @default(0)
 
   @@index([groupId])
+}
+
+enum PaymentType {
+  DP
+  CICILAN
+  PELUNASAN
+}
+
+enum PaymentMethod {
+  TRANSFER
+  TUNAI
+  LAINNYA
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  invoiceId     String
+  invoice       Invoice       @relation(fields: [invoiceId], references: [id])
+  paymentDate   DateTime      @db.Date
+  amount        BigInt
+  type          PaymentType
+  method        PaymentMethod
+  bankAccountId String
+  bankAccount   BankAccount   @relation(fields: [bankAccountId], references: [id])
+  notes         String?
+  voidReason    String?
+  voidedAt      DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([invoiceId])
+  @@index([bankAccountId])
+  @@index([paymentDate])
 }

@@ -161,6 +161,13 @@ export async function voidInvoice(id: string, input: unknown): Promise<ActionRes
                if (!existing) throw new ActionError("Invoice tidak ditemukan.");
                if (existing.status === "VOID") throw new ActionError("Invoice ini sudah di-void.");
 
+               const activePayments = await tx.payment.count({ where: { invoiceId: id, voidedAt: null } });
+               if (activePayments > 0) {
+                    throw new ActionError(
+                         "Invoice ini sudah punya pembayaran aktif. Batalkan pembayarannya dulu sebelum void.",
+                    );
+               }
+
                await tx.invoice.update({
                     where: { id },
                     data: { status: "VOID", voidReason: reason, voidedAt: new Date() },

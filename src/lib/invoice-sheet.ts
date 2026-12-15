@@ -38,6 +38,7 @@ export type InvoiceSheetInput = {
      notes: string | null;
      discount: bigint;
      tax: TaxInput | null;
+     downPayment: bigint;
      groups: {
           periodStart: Date | null;
           periodEnd: Date | null;
@@ -206,6 +207,9 @@ export function buildInvoiceSheet(input: InvoiceSheetInput): InvoiceSheetModel {
      add(`C${noteRow}`, "text", "Note:");
      noteLines.forEach((t, i) => add(`C${noteRow + 1 + i}`, "note", t));
      add(`C${dpRow}`, "text", "Down Payment");
+     if (input.downPayment > BigInt(0)) {
+          add(`F${dpRow}`, "money", -toExcelNumber(input.downPayment));
+     }
 
      // Total (dan subtotal, diskon, PPN bila dipakai)
      const tax = input.tax;
@@ -258,7 +262,7 @@ export function buildInvoiceSheet(input: InvoiceSheetInput): InvoiceSheetModel {
                `+F${dpRow}`;
      }
      add(`E${totalRow}`, "totalLabel", "Total");
-     addFormula(`F${totalRow}`, "totalValue", totalFormula, totals.total);
+     addFormula(`F${totalRow}`, "totalValue", totalFormula, totals.total - input.downPayment);
 
      // Rekening dan pembuat
      const footerRow = totalRow + 2;

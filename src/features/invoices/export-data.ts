@@ -17,6 +17,7 @@ export async function loadInvoiceSheetInput(
                booking: {
                     select: { customer: { select: { name: true, contactPerson: true, phone: true } } },
                },
+               payments: { where: { voidedAt: null, type: "DP" }, select: { amount: true } },
           },
      });
      if (!invoice) return null;
@@ -44,6 +45,7 @@ export async function loadInvoiceSheetInput(
                customerPhone: invoice.booking.customer.phone,
                notes: invoice.notes,
                discount: invoice.discount,
+               downPayment: invoice.payments.reduce((sum, p) => sum + p.amount, BigInt(0)),
                tax,
                groups: invoice.groups.map((g) => ({
                     periodStart: g.periodStart,

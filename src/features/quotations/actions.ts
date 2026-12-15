@@ -170,6 +170,17 @@ export async function changeQuotationStatus(id: string, status: string): Promise
                if (!existing) throw new ActionError("Quotation tidak ditemukan.");
                if (existing.status === nextStatus) return;
 
+               if (existing.status === "DISETUJUI") {
+                    const activeInvoices = await tx.invoice.count({
+                         where: { quotationId: id, status: "TERBIT", deletedAt: null },
+                    });
+                    if (activeInvoices > 0) {
+                         throw new ActionError(
+                              "Quotation ini sudah punya invoice aktif, jadi statusnya dikunci. Void invoicenya dulu bila perlu.",
+                         );
+                    }
+               }
+
                await tx.quotation.update({ where: { id }, data: { status: nextStatus } });
                await writeAuditLog(tx, {
                     actor: { id: user.id, name: user.name ?? undefined },

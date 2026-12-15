@@ -19,6 +19,7 @@ function makeInput(overrides: Partial<InvoiceSheetInput> = {}): InvoiceSheetInpu
           customerPhone: null,
           notes: null,
           discount: BigInt(0),
+          downPayment: BigInt(0),
           tax: null,
           groups: [
                {
@@ -199,5 +200,27 @@ describe("format tanggal dan angka invoice", () => {
 
      it("formatAngka memakai titik ribuan tanpa simbol Rp", () => {
           expect(formatAngka(850000)).toBe("850.000");
+     });
+});
+describe("invoice-sheet down payment", () => {
+     it("mengisi baris Down Payment negatif dan mengurangi Total", () => {
+          const m = buildInvoiceSheet(makeInput({ downPayment: BigInt(1000000) }));
+          expect(find(m, "F39")?.value).toBe(-1000000);
+          expect(find(m, "F41")?.formula).toBe("SUM(F14:F40)");
+          expect(find(m, "F41")?.result).toBe(3000000);
+     });
+
+     it("Total dengan diskon dan PPN ikut dikurangi DP", () => {
+          const m = buildInvoiceSheet(
+               makeInput({
+                    groups: SINGLE_ITEM_GROUP,
+                    discount: BigInt(100000),
+                    tax: { rateBp: 1100, mode: "DITAMBAH" },
+                    downPayment: BigInt(300000),
+               }),
+          );
+          expect(find(m, "F39")?.value).toBe(-300000);
+          expect(find(m, "F44")?.formula).toBe("F41-F42+F43+F39");
+          expect(find(m, "F44")?.result).toBe(699000);
      });
 });
