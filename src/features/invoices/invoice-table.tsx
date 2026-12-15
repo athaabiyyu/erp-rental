@@ -1,5 +1,6 @@
-import { Ban } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Ban, FileSpreadsheet } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ServiceTypeBadge } from "@/components/data/status-badge";
 import { InvoiceStatusBadge } from "@/components/data/invoice-status-badge";
@@ -60,7 +61,16 @@ export function InvoiceTable({ items, hasFilter }: { items: InvoiceRow[]; hasFil
                                    )}
                               </TableCell>
                               <TableCell>
-                                   <div className="flex justify-end">
+                                   <div className="flex items-center justify-end gap-1">
+                                        {inv.status === "TERBIT" && (
+                                             <a
+                                                  href={`/api/invoices/${inv.id}/excel`}
+                                                  className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+                                             >
+                                                  <FileSpreadsheet className="h-4 w-4" />
+                                                  Excel
+                                             </a>
+                                        )}
                                         {inv.status === "TERBIT" && (
                                              <VoidInvoiceDialog id={inv.id} code={inv.code}>
                                                   <Button variant="ghost" size="sm" className="text-destructive">
