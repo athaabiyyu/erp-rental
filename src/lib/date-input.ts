@@ -18,3 +18,16 @@ export function parseDateInput(value: string): Date | null {
 export function dateToInputValue(date: Date | null): string {
   return date ? date.toISOString().slice(0, 10) : "";
 }
+
+
+/** Tanggal hari ini di zona Asia/Jakarta, format YYYY-MM-DD. */
+export function todayJakartaInput(): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(new Date());
+}
+
+/** Tambah (atau kurangi) hari pada string YYYY-MM-DD. */
+export function addDaysToInput(value: string, days: number): string {
+  const d = new Date(`${value}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}

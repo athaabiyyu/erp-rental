@@ -1,5 +1,7 @@
-import { Pencil } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { FilePlus, Pencil } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BookingStatusBadge, ServiceTypeBadge } from "@/components/data/status-badge";
 import { dateToInputValue } from "@/lib/date-input";
@@ -79,6 +81,15 @@ export function BookingTable({
                                                   Ubah
                                              </Button>
                                         </BookingFormDialog>
+                                                                                {b.status !== "DIBATALKAN" && (
+                                             <Link
+                                                  href={`/invoices/quotations/new?bookingId=${b.id}`}
+                                                  className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+                                             >
+                                                  <FilePlus className="h-4 w-4" />
+                                                  Quotation
+                                             </Link>
+                                        )}
                                         <DeleteBookingButton id={b.id} code={b.code} />
                                    </div>
                               </TableCell>

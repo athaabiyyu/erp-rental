@@ -156,6 +156,7 @@ model DocumentSequence {
 
   @@unique([key, year])
 }
+
 enum ServiceType {
   RENTAL
   TRAVEL
@@ -182,6 +183,7 @@ model Booking {
   status      BookingStatus @default(BARU)
   notes       String?
   deletedAt   DateTime?
+  quotations  Quotation[]
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
@@ -190,4 +192,60 @@ model Booking {
   @@index([serviceType])
   @@index([startDate])
   @@index([deletedAt])
+}
+
+enum QuotationStatus {
+  DRAF
+  TERKIRIM
+  DISETUJUI
+  DITOLAK
+  KEDALUWARSA
+}
+
+model Quotation {
+  id            String          @id @default(cuid())
+  code          String          @unique
+  bookingId     String
+  booking       Booking         @relation(fields: [bookingId], references: [id])
+  quotationDate DateTime        @db.Date
+  validUntil    DateTime        @db.Date
+  status        QuotationStatus @default(DRAF)
+  discount      BigInt          @default(0)
+  notes         String?
+  deletedAt     DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  groups QuotationGroup[]
+
+  @@index([bookingId])
+  @@index([status])
+  @@index([deletedAt])
+}
+
+model QuotationGroup {
+  id          String    @id @default(cuid())
+  quotationId String
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  periodStart DateTime? @db.Date
+  periodEnd   DateTime? @db.Date
+  serviceName String
+  route       String?
+  sortOrder   Int       @default(0)
+
+  items QuotationItem[]
+
+  @@index([quotationId])
+}
+
+model QuotationItem {
+  id          String         @id @default(cuid())
+  groupId     String
+  group       QuotationGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  description String
+  qty         Int
+  unitPrice   BigInt
+  sortOrder   Int            @default(0)
+
+  @@index([groupId])
 }
