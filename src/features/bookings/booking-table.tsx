@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FilePlus, Pencil } from "lucide-react";
+import { FilePlus, Pencil, Receipt } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -81,7 +81,7 @@ export function BookingTable({
                                                   Ubah
                                              </Button>
                                         </BookingFormDialog>
-                                                                                {b.status !== "DIBATALKAN" && (
+                                        {b.status !== "DIBATALKAN" && (
                                              <Link
                                                   href={`/invoices/quotations/new?bookingId=${b.id}`}
                                                   className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
@@ -90,6 +90,13 @@ export function BookingTable({
                                                   Quotation
                                              </Link>
                                         )}
+                                        <Link
+                                             href={`/costing/${b.id}`}
+                                             className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+                                        >
+                                             <Receipt className="h-4 w-4" />
+                                             Biaya
+                                        </Link>
                                         <DeleteBookingButton id={b.id} code={b.code} />
                                    </div>
                               </TableCell>

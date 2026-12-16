@@ -79,6 +79,7 @@ model Vendor {
   isActive  Boolean    @default(true)
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
+  costItems CostItem[]
 
   @@index([name])
   @@index([isActive])
@@ -115,7 +116,8 @@ model BankAccount {
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
-  payments Payment[]
+  payments  Payment[]
+  costItems CostItem[]
 
   @@index([isActive])
 }
@@ -189,6 +191,8 @@ model Booking {
   invoices    Invoice[]
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
+  costItems   CostItem[]
+  
 
   @@index([customerId])
   @@index([status])
@@ -352,4 +356,45 @@ model Payment {
   @@index([invoiceId])
   @@index([bankAccountId])
   @@index([paymentDate])
+}
+
+enum CostCategory {
+  BBM
+  TOL
+  PARKIR
+  DRIVER
+  PENGINAPAN
+  MAKAN
+  TIKET_AKTIVITAS
+  VENDOR
+  LAINNYA
+}
+
+enum CostStatus {
+  LUNAS
+  UTANG
+}
+
+model CostItem {
+  id            String       @id @default(cuid())
+  bookingId     String
+  booking       Booking      @relation(fields: [bookingId], references: [id])
+  category      CostCategory
+  description   String
+  amount        BigInt
+  costDate      DateTime     @db.Date
+  vendorId      String?
+  vendor        Vendor?      @relation(fields: [vendorId], references: [id])
+  status        CostStatus
+  paidDate      DateTime?    @db.Date
+  bankAccountId String?
+  bankAccount   BankAccount? @relation(fields: [bankAccountId], references: [id])
+  notes         String?
+  deletedAt     DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([bookingId])
+  @@index([vendorId])
+  @@index([status])
 }

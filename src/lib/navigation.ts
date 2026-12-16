@@ -54,7 +54,7 @@ export const navItems: NavItem[] = [
     description: "Biaya aktual per booking, margin, dan utang vendor.",
     icon: Receipt,
     iconClass: "bg-rose-500 text-white",
-    phase: 4,
+    phase: 0,
   },
   {
     href: "/fleet",
