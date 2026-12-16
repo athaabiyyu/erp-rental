@@ -56,14 +56,15 @@ model Customer {
 }
 
 model Driver {
-  id        String   @id @default(cuid())
-  name      String
-  phone     String?
-  simNumber String?
-  notes     String?
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String              @id @default(cuid())
+  name        String
+  phone       String?
+  simNumber   String?
+  notes       String?
+  isActive    Boolean             @default(true)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  assignments VehicleAssignment[]
 
   @@index([name])
   @@index([isActive])
@@ -86,19 +87,20 @@ model Vendor {
 }
 
 model Vehicle {
-  id               String        @id @default(cuid())
-  plate            String        @unique
+  id               String              @id @default(cuid())
+  plate            String              @unique
   model            String
   year             Int?
   capacity         Int?
-  status           VehicleStatus @default(TERSEDIA)
-  taxDueDate       DateTime?     @db.Date
-  stnkDueDate      DateTime?     @db.Date
-  kirDueDate       DateTime?     @db.Date
-  insuranceDueDate DateTime?     @db.Date
+  status           VehicleStatus       @default(TERSEDIA)
+  taxDueDate       DateTime?           @db.Date
+  stnkDueDate      DateTime?           @db.Date
+  kirDueDate       DateTime?           @db.Date
+  insuranceDueDate DateTime?           @db.Date
   notes            String?
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  assignments      VehicleAssignment[]
 
   @@index([status])
 }
@@ -176,23 +178,23 @@ enum BookingStatus {
 }
 
 model Booking {
-  id          String        @id @default(cuid())
-  code        String        @unique
+  id          String              @id @default(cuid())
+  code        String              @unique
   customerId  String
-  customer    Customer      @relation(fields: [customerId], references: [id])
+  customer    Customer            @relation(fields: [customerId], references: [id])
   serviceType ServiceType
-  startDate   DateTime      @db.Date
-  endDate     DateTime      @db.Date
+  startDate   DateTime            @db.Date
+  endDate     DateTime            @db.Date
   destination String
-  status      BookingStatus @default(BARU)
+  status      BookingStatus       @default(BARU)
   notes       String?
   deletedAt   DateTime?
   quotations  Quotation[]
   invoices    Invoice[]
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
   costItems   CostItem[]
-  
+  assignments VehicleAssignment[]
 
   @@index([customerId])
   @@index([status])
@@ -397,4 +399,24 @@ model CostItem {
   @@index([bookingId])
   @@index([vendorId])
   @@index([status])
+}
+
+model VehicleAssignment {
+  id        String    @id @default(cuid())
+  bookingId String
+  booking   Booking   @relation(fields: [bookingId], references: [id])
+  vehicleId String?
+  vehicle   Vehicle?  @relation(fields: [vehicleId], references: [id])
+  driverId  String?
+  driver    Driver?   @relation(fields: [driverId], references: [id])
+  startDate DateTime  @db.Date
+  endDate   DateTime  @db.Date
+  notes     String?
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([bookingId])
+  @@index([vehicleId, startDate])
+  @@index([driverId, startDate])
 }

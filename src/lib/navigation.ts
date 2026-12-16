@@ -62,7 +62,7 @@ export const navItems: NavItem[] = [
     description: "Kendaraan, jadwal, servis, pajak, dan dokumen.",
     icon: Car,
     iconClass: "bg-teal-500 text-white",
-    phase: 5,
+    phase: 0,
   },
   {
     href: "/finance",
