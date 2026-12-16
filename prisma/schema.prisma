@@ -71,16 +71,17 @@ model Driver {
 }
 
 model Vendor {
-  id        String     @id @default(cuid())
-  name      String
-  type      VendorType
-  phone     String?
-  address   String?
-  notes     String?
-  isActive  Boolean    @default(true)
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  costItems CostItem[]
+  id             String          @id @default(cuid())
+  name           String
+  type           VendorType
+  phone          String?
+  address        String?
+  notes          String?
+  isActive       Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  costItems      CostItem[]
+  serviceRecords ServiceRecord[]
 
   @@index([name])
   @@index([isActive])
@@ -101,6 +102,7 @@ model Vehicle {
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
   assignments      VehicleAssignment[]
+  serviceRecords   ServiceRecord[]
 
   @@index([status])
 }
@@ -419,4 +421,24 @@ model VehicleAssignment {
   @@index([bookingId])
   @@index([vehicleId, startDate])
   @@index([driverId, startDate])
+}
+
+model ServiceRecord {
+  id              String    @id @default(cuid())
+  vehicleId       String
+  vehicle         Vehicle   @relation(fields: [vehicleId], references: [id])
+  serviceDate     DateTime  @db.Date
+  description     String
+  amount          BigInt
+  odometerKm      Int?
+  vendorId        String?
+  vendor          Vendor?   @relation(fields: [vendorId], references: [id])
+  nextServiceDate DateTime? @db.Date
+  notes           String?
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([vehicleId, serviceDate])
+  @@index([vendorId])
 }

@@ -9,6 +9,8 @@ const TABS: { view: FleetView; label: string }[] = [
      { view: "kendaraan", label: "Jadwal Kendaraan" },
      { view: "driver", label: "Jadwal Driver" },
      { view: "daftar", label: "Daftar Penugasan" },
+     { view: "servis", label: "Servis" },
+     { view: "pengingat", label: "Pengingat" },
 ];
 
 export function FleetTabs({ params }: { params: FleetParams }) {

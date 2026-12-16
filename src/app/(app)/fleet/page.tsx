@@ -1,13 +1,21 @@
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { formatRupiah } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 import { AssignmentFormDialog } from "@/features/fleet/assignment-form-dialog";
 import { AssignmentTable } from "@/features/fleet/assignment-table";
 import { FleetTabs, ListPager, MonthNav } from "@/features/fleet/fleet-nav";
-import { parseFleetParams } from "@/features/fleet/params";
+import { parseFleetParams, type FleetParams } from "@/features/fleet/params";
 import { getAssignmentFormOptions, getSchedule, listAssignments } from "@/features/fleet/queries";
+import { ReminderTable } from "@/features/fleet/reminder-table";
 import { ScheduleGrid } from "@/features/fleet/schedule-grid";
+import { ServiceFormDialog } from "@/features/fleet/service-form-dialog";
+import { ServiceTable } from "@/features/fleet/service-table";
+import { getReminders, getServiceFormOptions, listServices } from "@/features/fleet/service-queries";
+
+type AssignmentOptions = Awaited<ReturnType<typeof getAssignmentFormOptions>>;
+type ServiceOptions = Awaited<ReturnType<typeof getServiceFormOptions>>;
 
 export default async function FleetPage({
   searchParams,
@@ -16,7 +24,10 @@ export default async function FleetPage({
 }) {
   await requireUser();
   const params = parseFleetParams(await searchParams);
-  const options = await getAssignmentFormOptions();
+
+  const isAssignmentView = params.view === "kendaraan" || params.view === "driver" || params.view === "daftar";
+  const assignmentOptions = isAssignmentView ? await getAssignmentFormOptions() : null;
+  const serviceOptions = params.view === "servis" ? await getServiceFormOptions() : null;
 
   return (
     <div className="space-y-4">
@@ -24,22 +35,44 @@ export default async function FleetPage({
         <div>
           <h1 className="text-2xl font-semibold">Armada</h1>
           <p className="text-sm text-muted-foreground">
-            Penugasan kendaraan dan driver per booking. Jadwal yang bentrok ditolak otomatis.
+            Penugasan, servis, dan pengingat dokumen kendaraan. Jadwal yang bentrok ditolak otomatis.
           </p>
         </div>
-        <AssignmentFormDialog bookings={options.bookings} vehicles={options.vehicles} drivers={options.drivers}>
-          <Button>
-            <Plus className="h-4 w-4" />
-            Tambah Penugasan
-          </Button>
-        </AssignmentFormDialog>
+        {assignmentOptions && (
+          <AssignmentFormDialog
+            bookings={assignmentOptions.bookings}
+            vehicles={assignmentOptions.vehicles}
+            drivers={assignmentOptions.drivers}
+          >
+            <Button>
+              <Plus className="h-4 w-4" />
+              Tambah Penugasan
+            </Button>
+          </AssignmentFormDialog>
+        )}
+        {serviceOptions && (
+          <ServiceFormDialog
+            vehicles={serviceOptions.vehicles}
+            vendors={serviceOptions.vendors}
+            defaultVehicleId={params.vehicle}
+          >
+            <Button>
+              <Plus className="h-4 w-4" />
+              Tambah Servis
+            </Button>
+          </ServiceFormDialog>
+        )}
       </div>
 
       <FleetTabs params={params} />
 
       <Card className="overflow-hidden">
-        {params.view === "daftar" ? (
-          <DaftarView params={params} options={options} />
+        {params.view === "servis" && serviceOptions ? (
+          <ServisView params={params} options={serviceOptions} />
+        ) : params.view === "pengingat" ? (
+          <PengingatView />
+        ) : params.view === "daftar" && assignmentOptions ? (
+          <DaftarView params={params} options={assignmentOptions} />
         ) : (
           <JadwalView params={params} />
         )}
@@ -48,7 +81,7 @@ export default async function FleetPage({
   );
 }
 
-async function JadwalView({ params }: { params: ReturnType<typeof parseFleetParams> }) {
+async function JadwalView({ params }: { params: FleetParams }) {
   const view = params.view === "driver" ? "driver" : "kendaraan";
   const { days, resources } = await getSchedule(view, params.month);
   return (
@@ -63,23 +96,64 @@ async function JadwalView({ params }: { params: ReturnType<typeof parseFleetPara
   );
 }
 
-async function DaftarView({
-  params,
-  options,
-}: {
-  params: ReturnType<typeof parseFleetParams>;
-  options: Awaited<ReturnType<typeof getAssignmentFormOptions>>;
-}) {
+async function DaftarView({ params, options }: { params: FleetParams; options: AssignmentOptions }) {
   const { items, totalPages } = await listAssignments(params.page);
   return (
     <>
-      <AssignmentTable
+      <AssignmentTable items={items} bookings={options.bookings} vehicles={options.vehicles} drivers={options.drivers} />
+      <ListPager params={params} totalPages={totalPages} />
+    </>
+  );
+}
+
+async function ServisView({ params, options }: { params: FleetParams; options: ServiceOptions }) {
+  const { items, totalCost, totalPages } = await listServices({ vehicleId: params.vehicle, page: params.page });
+  const filtered = options.vehicles.find((v) => v.id === params.vehicle);
+
+  return (
+    <>
+      <form method="get" action="/fleet" className="flex flex-wrap items-end gap-2 border-b p-3">
+        <input type="hidden" name="view" value="servis" />
+        <div>
+          <label htmlFor="kendaraan" className="mb-1 block text-xs text-muted-foreground">
+            Kendaraan
+          </label>
+          <select
+            id="kendaraan"
+            name="kendaraan"
+            defaultValue={params.vehicle}
+            className="h-9 rounded-md border bg-white px-3 text-sm"
+          >
+            <option value="">Semua kendaraan</option>
+            {options.vehicles.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <Button type="submit" variant="outline" size="sm">
+          Terapkan
+        </Button>
+      </form>
+
+      <p className="border-b p-3 text-sm">
+        Total biaya perawatan{filtered ? ` ${filtered.label}` : " semua kendaraan"}:{" "}
+        <span className="font-semibold">{formatRupiah(totalCost)}</span>
+      </p>
+
+      <ServiceTable
         items={items}
-        bookings={options.bookings}
         vehicles={options.vehicles}
-        drivers={options.drivers}
+        vendors={options.vendors}
+        hasFilter={params.vehicle !== ""}
       />
       <ListPager params={params} totalPages={totalPages} />
     </>
   );
+}
+
+async function PengingatView() {
+  const items = await getReminders();
+  return <ReminderTable items={items} />;
 }
