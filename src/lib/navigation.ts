@@ -70,7 +70,7 @@ export const navItems: NavItem[] = [
     description: "Kas, rekening, transfer, utang-piutang, dan rekonsiliasi.",
     icon: Wallet,
     iconClass: "bg-emerald-500 text-white",
-    phase: 6,
+    phase: 0,
   },
   {
     href: "/master-data",
