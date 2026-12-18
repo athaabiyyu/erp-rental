@@ -13,6 +13,7 @@ import type { BookingRow } from "./queries";
 function toFormData(b: BookingRow): BookingFormData {
      return {
           id: b.id,
+          customerId: b.customerId,
           customerName: b.customer.name,
           serviceType: b.serviceType,
           serviceName: b.serviceName,

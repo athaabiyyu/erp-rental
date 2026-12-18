@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
@@ -26,8 +26,11 @@ import {
 } from "@/lib/validations/booking";
 import { saveBooking } from "./actions";
 
-export type BookingFormData = BookingInput & { id: string };
-export type CustomerOption = { name: string };
+export type BookingFormData = BookingInput & { id: string; customerId: string };
+export type CustomerOption = { id: string; name: string };
+
+const ADD_CUSTOMER_OPTION = "__add_customer__";
+const ADD_SERVICE_OPTION = "__add_service__";
 
 function toDefaults(booking?: BookingFormData): BookingInput {
      return {
@@ -57,34 +60,38 @@ export function BookingFormDialog({
      const [open, setOpen] = useState(false);
      const [serverError, setServerError] = useState<string | null>(null);
      const [isPending, startTransition] = useTransition();
-     const customerListId = useId();
-     const serviceListId = useId();
+     const [customerSelection, setCustomerSelection] = useState("");
+     const [serviceSelection, setServiceSelection] = useState("");
 
      const {
           register,
           handleSubmit,
           reset,
+          clearErrors,
+          setValue,
           formState: { errors },
      } = useForm<BookingInput>({
           resolver: zodResolver(bookingSchema),
           defaultValues: toDefaults(booking),
      });
 
-     const customerNames = Array.from(
-          new Map(customers.map((customer) => [customer.name.toLowerCase(), customer.name])).values(),
-     );
-     if (booking && !customerNames.some((name) => name.toLowerCase() === booking.customerName.toLowerCase())) {
-          customerNames.unshift(booking.customerName);
+     const customerOptions = [...customers];
+     if (booking && !customerOptions.some((customer) => customer.id === booking.customerId)) {
+          customerOptions.unshift({ id: booking.customerId, name: booking.customerName });
      }
      const availableServiceNames = [...serviceNames];
      if (booking && !availableServiceNames.includes(booking.serviceName)) {
           availableServiceNames.unshift(booking.serviceName);
      }
+     const serviceOptions = availableServiceNames.map((name, index) => ({ value: `service-${index}`, name }));
 
      const handleOpenChange = (next: boolean) => {
           if (next) {
                reset(toDefaults(booking));
                setServerError(null);
+               setCustomerSelection(booking?.customerId ?? "");
+               const serviceIndex = booking ? availableServiceNames.indexOf(booking.serviceName) : -1;
+               setServiceSelection(serviceIndex >= 0 ? `service-${serviceIndex}` : "");
           }
           setOpen(next);
      };
@@ -108,22 +115,61 @@ export function BookingFormDialog({
                     </DialogDescription>
 
                     <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
-                         <FormField label="Customer" htmlFor="customerName" error={errors.customerName?.message}>
-                              <Input
-                                   id="customerName"
-                                   list={customerListId}
-                                   autoComplete="off"
-                                   placeholder="Cari atau ketik nama customer..."
-                                   {...register("customerName")}
-                              />
-                              <datalist id={customerListId}>
-                                   {customerNames.map((name) => (
-                                        <option key={name} value={name} />
-                                   ))}
-                              </datalist>
-                              <p className="mt-1 text-xs text-muted-foreground">
-                                   Customer baru otomatis ditambahkan ke Master Data.
-                              </p>
+                         <FormField
+                              label="Customer"
+                              htmlFor={customerSelection === ADD_CUSTOMER_OPTION ? "customerName" : "customerSelection"}
+                              error={errors.customerName?.message}
+                         >
+                              {customerSelection === ADD_CUSTOMER_OPTION ? (
+                                   <div className="space-y-2">
+                                        <Input
+                                             id="customerName"
+                                             autoFocus
+                                             placeholder="Nama customer baru..."
+                                             {...register("customerName")}
+                                        />
+                                        <Button
+                                             type="button"
+                                             variant="ghost"
+                                             className="h-auto p-0 text-xs"
+                                             onClick={() => {
+                                                  setCustomerSelection("");
+                                                  setValue("customerName", "", { shouldDirty: true });
+                                                  clearErrors("customerName");
+                                             }}
+                                        >
+                                             Pilih customer yang sudah ada
+                                        </Button>
+                                   </div>
+                              ) : (
+                                   <>
+                                        <Select
+                                             id="customerSelection"
+                                             value={customerSelection}
+                                             onChange={(event) => {
+                                                  const selected = event.target.value;
+                                                  setCustomerSelection(selected);
+                                                  const customer = customerOptions.find((option) => option.id === selected);
+                                                  setValue("customerName", customer?.name ?? "", { shouldDirty: true });
+                                                  clearErrors("customerName");
+                                             }}
+                                        >
+                                             <option value="">Pilih customer...</option>
+                                             {customerOptions.map((customer) => (
+                                                  <option key={customer.id} value={customer.id}>
+                                                       {customer.name}
+                                                  </option>
+                                             ))}
+                                             <option value={ADD_CUSTOMER_OPTION}>+ Tambah customer baru</option>
+                                        </Select>
+                                        <input type="hidden" {...register("customerName")} />
+                                   </>
+                              )}
+                              {customerSelection === ADD_CUSTOMER_OPTION && (
+                                   <p className="mt-1 text-xs text-muted-foreground">
+                                        Customer baru otomatis ditambahkan ke Master Data.
+                                   </p>
+                              )}
                          </FormField>
 
                          <div className="grid gap-4 sm:grid-cols-2">
@@ -148,21 +194,56 @@ export function BookingFormDialog({
                          </div>
 
                          <FormField label="Nama layanan" htmlFor="serviceName" error={errors.serviceName?.message}>
-                              <Input
-                                   id="serviceName"
-                                   list={serviceListId}
-                                   autoComplete="off"
-                                   placeholder="Cari atau ketik nama layanan..."
-                                   {...register("serviceName")}
-                              />
-                              <datalist id={serviceListId}>
-                                   {availableServiceNames.map((name) => (
-                                        <option key={name} value={name} />
-                                   ))}
-                              </datalist>
-                              <p className="mt-1 text-xs text-muted-foreground">
-                                   Nama layanan baru muncul sebagai pilihan untuk booking berikutnya.
-                              </p>
+                              {serviceSelection === ADD_SERVICE_OPTION ? (
+                                   <div className="space-y-2">
+                                        <Input
+                                             id="serviceName"
+                                             autoFocus
+                                             placeholder="Nama layanan baru..."
+                                             {...register("serviceName")}
+                                        />
+                                        <Button
+                                             type="button"
+                                             variant="ghost"
+                                             className="h-auto p-0 text-xs"
+                                             onClick={() => {
+                                                  setServiceSelection("");
+                                                  setValue("serviceName", "", { shouldDirty: true });
+                                                  clearErrors("serviceName");
+                                             }}
+                                        >
+                                             Pilih layanan yang sudah ada
+                                        </Button>
+                                   </div>
+                              ) : (
+                                   <>
+                                        <Select
+                                             id="serviceName"
+                                             value={serviceSelection}
+                                             onChange={(event) => {
+                                                  const selected = event.target.value;
+                                                  setServiceSelection(selected);
+                                                  const service = serviceOptions.find((option) => option.value === selected);
+                                                  setValue("serviceName", service?.name ?? "", { shouldDirty: true });
+                                                  clearErrors("serviceName");
+                                             }}
+                                        >
+                                             <option value="">Pilih layanan...</option>
+                                             {serviceOptions.map((service) => (
+                                                  <option key={service.value} value={service.value}>
+                                                       {service.name}
+                                                  </option>
+                                             ))}
+                                             <option value={ADD_SERVICE_OPTION}>Lainnya / Tambah layanan baru</option>
+                                        </Select>
+                                        <input type="hidden" {...register("serviceName")} />
+                                   </>
+                              )}
+                              {serviceSelection === ADD_SERVICE_OPTION && (
+                                   <p className="mt-1 text-xs text-muted-foreground">
+                                        Layanan baru akan tersedia di dropdown untuk booking berikutnya.
+                                   </p>
+                              )}
                          </FormField>
 
                          <div className="grid gap-4 sm:grid-cols-2">

@@ -39,7 +39,7 @@ export type BookingRow = Awaited<ReturnType<typeof listBookings>>["items"][numbe
 export async function listCustomerOptions() {
      return db.customer.findMany({
           where: { isActive: true },
-          select: { name: true },
+          select: { id: true, name: true },
           orderBy: { name: "asc" },
      });
 }
