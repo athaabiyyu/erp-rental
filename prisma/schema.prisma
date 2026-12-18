@@ -211,6 +211,7 @@ model Booking {
   customerId  String
   customer    Customer            @relation(fields: [customerId], references: [id])
   serviceType ServiceType
+  serviceName String
   startDate   DateTime            @db.Date
   endDate     DateTime            @db.Date
   destination String
@@ -227,6 +228,7 @@ model Booking {
   @@index([customerId])
   @@index([status])
   @@index([serviceType])
+  @@index([serviceName])
   @@index([startDate])
   @@index([deletedAt])
 }

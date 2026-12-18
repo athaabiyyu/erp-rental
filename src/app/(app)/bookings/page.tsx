@@ -7,7 +7,7 @@ import { BookingFormDialog } from "@/features/bookings/booking-form";
 import { BookingFilters, BookingPagination } from "@/features/bookings/booking-nav";
 import { BookingTable } from "@/features/bookings/booking-table";
 import { parseBookingParams } from "@/features/bookings/params";
-import { listBookings, listCustomerOptions } from "@/features/bookings/queries";
+import { listBookings, listCustomerOptions, listServiceOptions } from "@/features/bookings/queries";
 import type { SearchParams } from "@/lib/pagination";
 import { requireUser } from "@/lib/session";
 
@@ -23,18 +23,19 @@ export default async function BookingsPage({
   await requireUser();
 
   const params = parseBookingParams(await searchParams);
-  const [{ items, total, page, totalPages }, customers] = await Promise.all([
+  const [{ items, total, page, totalPages }, customers, serviceNames] = await Promise.all([
     listBookings(params),
     listCustomerOptions(),
+    listServiceOptions(),
   ]);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Suspense>
-          <SearchBox placeholder="Cari kode, customer, atau tujuan..." />
+          <SearchBox placeholder="Cari kode, customer, layanan, atau tujuan..." />
         </Suspense>
-        <BookingFormDialog customers={customers}>
+        <BookingFormDialog customers={customers} serviceNames={serviceNames}>
           <Button>
             <Plus className="h-4 w-4" />
             Tambah Booking
@@ -48,6 +49,7 @@ export default async function BookingsPage({
         <BookingTable
           items={items}
           customers={customers}
+          serviceNames={serviceNames}
           hasFilter={params.q !== "" || params.status !== "semua" || params.service !== "semua"}
         />
       </Card>

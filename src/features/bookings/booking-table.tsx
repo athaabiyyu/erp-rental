@@ -13,9 +13,9 @@ import type { BookingRow } from "./queries";
 function toFormData(b: BookingRow): BookingFormData {
      return {
           id: b.id,
-          customerId: b.customerId,
           customerName: b.customer.name,
           serviceType: b.serviceType,
+          serviceName: b.serviceName,
           startDate: dateToInputValue(b.startDate),
           endDate: dateToInputValue(b.endDate),
           destination: b.destination,
@@ -27,10 +27,12 @@ function toFormData(b: BookingRow): BookingFormData {
 export function BookingTable({
      items,
      customers,
+     serviceNames,
      hasFilter,
 }: {
      items: BookingRow[];
      customers: CustomerOption[];
+     serviceNames: string[];
      hasFilter: boolean;
 }) {
      if (items.length === 0) {
@@ -60,7 +62,10 @@ export function BookingTable({
                               <TableCell className="font-medium">{b.code}</TableCell>
                               <TableCell>{b.customer.name}</TableCell>
                               <TableCell>
-                                   <ServiceTypeBadge type={b.serviceType} />
+                                   <div className="space-y-1">
+                                        <ServiceTypeBadge type={b.serviceType} />
+                                        <p className="text-sm">{b.serviceName}</p>
+                                   </div>
                               </TableCell>
                               <TableCell className="whitespace-nowrap text-sm">
                                    {formatTanggal(b.startDate)}
@@ -75,7 +80,11 @@ export function BookingTable({
                               </TableCell>
                               <TableCell>
                                    <div className="flex justify-end gap-1">
-                                        <BookingFormDialog booking={toFormData(b)} customers={customers}>
+                                        <BookingFormDialog
+                                             booking={toFormData(b)}
+                                             customers={customers}
+                                             serviceNames={serviceNames}
+                                        >
                                              <Button variant="ghost" size="sm">
                                                   <Pencil className="h-4 w-4" />
                                                   Ubah

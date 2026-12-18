@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isValidDateInput } from "@/lib/date-input";
+import { isValidDateInput } from "../date-input";
 
 export const SERVICE_TYPES = ["RENTAL", "TRAVEL", "TOUR"] as const;
 export type ServiceTypeValue = (typeof SERVICE_TYPES)[number];
@@ -29,8 +29,9 @@ const requiredDate = z
 
 export const bookingSchema = z
      .object({
-          customerId: z.string().trim().min(1, "Customer wajib dipilih"),
+          customerName: z.string().trim().min(1, "Customer wajib diisi").max(120, "Maksimal 120 karakter"),
           serviceType: z.enum(SERVICE_TYPES),
+          serviceName: z.string().trim().min(1, "Nama layanan wajib diisi").max(120, "Maksimal 120 karakter"),
           startDate: requiredDate,
           endDate: requiredDate,
           destination: z.string().trim().min(1, "Tujuan wajib diisi").max(200, "Maksimal 200 karakter"),

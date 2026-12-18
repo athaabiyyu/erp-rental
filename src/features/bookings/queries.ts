@@ -12,6 +12,7 @@ export async function listBookings({ q, status, service, page }: BookingListPara
                ? {
                     OR: [
                          { code: { contains: q, mode: "insensitive" } },
+                         { serviceName: { contains: q, mode: "insensitive" } },
                          { destination: { contains: q, mode: "insensitive" } },
                          { customer: { name: { contains: q, mode: "insensitive" } } },
                     ],
@@ -38,7 +39,18 @@ export type BookingRow = Awaited<ReturnType<typeof listBookings>>["items"][numbe
 export async function listCustomerOptions() {
      return db.customer.findMany({
           where: { isActive: true },
-          select: { id: true, name: true },
+          select: { name: true },
           orderBy: { name: "asc" },
      });
+}
+
+/** Nama layanan yang pernah dipakai, termasuk dari booking terhapus, agar bisa dipilih ulang. */
+export async function listServiceOptions() {
+     const services = await db.booking.findMany({
+          where: { serviceName: { not: "" } },
+          select: { serviceName: true },
+          distinct: ["serviceName"],
+          orderBy: { serviceName: "asc" },
+     });
+     return services.map(({ serviceName }) => serviceName);
 }

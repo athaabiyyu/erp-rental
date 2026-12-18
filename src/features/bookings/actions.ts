@@ -29,23 +29,29 @@ export async function saveBooking(id: string | null, values: BookingInput): Prom
      const before = id ? await db.booking.findFirst({ where: { id, deletedAt: null } }) : null;
      if (id && !before) return { ok: false, error: "Booking tidak ditemukan." };
 
-     const customer = await db.customer.findUnique({ where: { id: v.customerId } });
-     if (!customer || (!customer.isActive && customer.id !== before?.customerId)) {
-          return { ok: false, error: "Customer tidak ditemukan atau sudah nonaktif." };
+     const existingCustomer = await db.customer.findFirst({
+          where: { name: { equals: v.customerName, mode: "insensitive" } },
+          orderBy: [{ isActive: "desc" }, { createdAt: "asc" }],
+     });
+     if (existingCustomer && !existingCustomer.isActive && existingCustomer.id !== before?.customerId) {
+          return { ok: false, error: "Customer sudah nonaktif. Aktifkan di Master Data sebelum digunakan." };
      }
-
-     const data = {
-          customerId: v.customerId,
-          serviceType: v.serviceType,
-          startDate,
-          endDate,
-          destination: v.destination,
-          status: v.status,
-          notes: emptyToNull(v.notes),
-     };
 
      try {
           await db.$transaction(async (tx) => {
+               const customer =
+                    existingCustomer ?? (await tx.customer.create({ data: { name: v.customerName } }));
+               const data = {
+                    customerId: customer.id,
+                    serviceType: v.serviceType,
+                    serviceName: v.serviceName,
+                    startDate,
+                    endDate,
+                    destination: v.destination,
+                    status: v.status,
+                    notes: emptyToNull(v.notes),
+               };
+
                if (before) {
                     const after = await tx.booking.update({ where: { id: before.id }, data });
                     await writeAuditLog(tx, {
@@ -73,6 +79,7 @@ export async function saveBooking(id: string | null, values: BookingInput): Prom
      }
 
      revalidatePath(PATH);
+     revalidatePath("/master-data/customers");
      return { ok: true };
 }
 

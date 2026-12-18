@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
@@ -26,13 +26,14 @@ import {
 } from "@/lib/validations/booking";
 import { saveBooking } from "./actions";
 
-export type BookingFormData = BookingInput & { id: string; customerName: string };
-export type CustomerOption = { id: string; name: string };
+export type BookingFormData = BookingInput & { id: string };
+export type CustomerOption = { name: string };
 
 function toDefaults(booking?: BookingFormData): BookingInput {
      return {
-          customerId: booking?.customerId ?? "",
+          customerName: booking?.customerName ?? "",
           serviceType: booking?.serviceType ?? "RENTAL",
+          serviceName: booking?.serviceName ?? "",
           startDate: booking?.startDate ?? "",
           endDate: booking?.endDate ?? "",
           destination: booking?.destination ?? "",
@@ -45,15 +46,19 @@ function toDefaults(booking?: BookingFormData): BookingInput {
 export function BookingFormDialog({
      booking,
      customers,
+     serviceNames,
      children,
 }: {
      booking?: BookingFormData;
      customers: CustomerOption[];
+     serviceNames: string[];
      children: React.ReactNode;
 }) {
      const [open, setOpen] = useState(false);
      const [serverError, setServerError] = useState<string | null>(null);
      const [isPending, startTransition] = useTransition();
+     const customerListId = useId();
+     const serviceListId = useId();
 
      const {
           register,
@@ -65,11 +70,16 @@ export function BookingFormDialog({
           defaultValues: toDefaults(booking),
      });
 
-     // Customer yang sudah nonaktif tetap muncul saat mengubah booking lamanya.
-     const options =
-          booking && !customers.some((c) => c.id === booking.customerId)
-               ? [{ id: booking.customerId, name: `${booking.customerName} (nonaktif)` }, ...customers]
-               : customers;
+     const customerNames = Array.from(
+          new Map(customers.map((customer) => [customer.name.toLowerCase(), customer.name])).values(),
+     );
+     if (booking && !customerNames.some((name) => name.toLowerCase() === booking.customerName.toLowerCase())) {
+          customerNames.unshift(booking.customerName);
+     }
+     const availableServiceNames = [...serviceNames];
+     if (booking && !availableServiceNames.includes(booking.serviceName)) {
+          availableServiceNames.unshift(booking.serviceName);
+     }
 
      const handleOpenChange = (next: boolean) => {
           if (next) {
@@ -98,19 +108,26 @@ export function BookingFormDialog({
                     </DialogDescription>
 
                     <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
-                         <FormField label="Customer" htmlFor="customerId" error={errors.customerId?.message}>
-                              <Select id="customerId" {...register("customerId")}>
-                                   <option value="">Pilih customer...</option>
-                                   {options.map((c) => (
-                                        <option key={c.id} value={c.id}>
-                                             {c.name}
-                                        </option>
+                         <FormField label="Customer" htmlFor="customerName" error={errors.customerName?.message}>
+                              <Input
+                                   id="customerName"
+                                   list={customerListId}
+                                   autoComplete="off"
+                                   placeholder="Cari atau ketik nama customer..."
+                                   {...register("customerName")}
+                              />
+                              <datalist id={customerListId}>
+                                   {customerNames.map((name) => (
+                                        <option key={name} value={name} />
                                    ))}
-                              </Select>
+                              </datalist>
+                              <p className="mt-1 text-xs text-muted-foreground">
+                                   Customer baru otomatis ditambahkan ke Master Data.
+                              </p>
                          </FormField>
 
                          <div className="grid gap-4 sm:grid-cols-2">
-                              <FormField label="Layanan" htmlFor="serviceType" error={errors.serviceType?.message}>
+                              <FormField label="Kategori layanan" htmlFor="serviceType" error={errors.serviceType?.message}>
                                    <Select id="serviceType" {...register("serviceType")}>
                                         {SERVICE_TYPES.map((s) => (
                                              <option key={s} value={s}>
@@ -129,6 +146,24 @@ export function BookingFormDialog({
                                    </Select>
                               </FormField>
                          </div>
+
+                         <FormField label="Nama layanan" htmlFor="serviceName" error={errors.serviceName?.message}>
+                              <Input
+                                   id="serviceName"
+                                   list={serviceListId}
+                                   autoComplete="off"
+                                   placeholder="Cari atau ketik nama layanan..."
+                                   {...register("serviceName")}
+                              />
+                              <datalist id={serviceListId}>
+                                   {availableServiceNames.map((name) => (
+                                        <option key={name} value={name} />
+                                   ))}
+                              </datalist>
+                              <p className="mt-1 text-xs text-muted-foreground">
+                                   Nama layanan baru muncul sebagai pilihan untuk booking berikutnya.
+                              </p>
+                         </FormField>
 
                          <div className="grid gap-4 sm:grid-cols-2">
                               <FormField label="Tanggal mulai" htmlFor="startDate" error={errors.startDate?.message}>
