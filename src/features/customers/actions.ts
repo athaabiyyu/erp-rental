@@ -22,8 +22,6 @@ export async function saveCustomer(id: string | null, values: CustomerInput): Pr
           name: v.name,
           contactPerson: emptyToNull(v.contactPerson),
           phone: emptyToNull(v.phone),
-          email: emptyToNull(v.email),
-          address: emptyToNull(v.address),
           notes: emptyToNull(v.notes),
      };
 

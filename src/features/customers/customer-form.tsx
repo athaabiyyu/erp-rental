@@ -23,8 +23,6 @@ export type CustomerFormData = {
      name: string;
      contactPerson: string | null;
      phone: string | null;
-     email: string | null;
-     address: string | null;
      notes: string | null;
 };
 
@@ -33,8 +31,6 @@ function toDefaults(customer?: CustomerFormData): CustomerInput {
           name: customer?.name ?? "",
           contactPerson: customer?.contactPerson ?? "",
           phone: customer?.phone ?? "",
-          email: customer?.email ?? "",
-          address: customer?.address ?? "",
           notes: customer?.notes ?? "",
      };
 }
@@ -96,17 +92,8 @@ export function CustomerFormDialog({
                               <Input id="contactPerson" {...register("contactPerson")} />
                          </FormField>
 
-                         <div className="grid gap-4 sm:grid-cols-2">
-                              <FormField label="Telepon" htmlFor="phone" error={errors.phone?.message}>
-                                   <Input id="phone" inputMode="tel" {...register("phone")} />
-                              </FormField>
-                              <FormField label="Email" htmlFor="email" error={errors.email?.message}>
-                                   <Input id="email" type="email" {...register("email")} />
-                              </FormField>
-                         </div>
-
-                         <FormField label="Alamat" htmlFor="address" error={errors.address?.message}>
-                              <Textarea id="address" rows={2} {...register("address")} />
+                         <FormField label="Telepon" htmlFor="phone" error={errors.phone?.message}>
+                              <Input id="phone" inputMode="tel" {...register("phone")} />
                          </FormField>
 
                          <FormField label="Catatan" htmlFor="notes" error={errors.notes?.message}>

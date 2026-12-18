@@ -24,7 +24,8 @@ export function CustomerTable({ items, hasFilter }: { items: Customer[]; hasFilt
                     <TableRow>
                          <TableHead>Customer</TableHead>
                          <TableHead>Kontak</TableHead>
-                         <TableHead>Alamat</TableHead>
+                         <TableHead>Telepon</TableHead>
+                         <TableHead>Catatan</TableHead>
                          <TableHead>Status</TableHead>
                          <TableHead className="text-right">Aksi</TableHead>
                     </TableRow>
@@ -34,16 +35,15 @@ export function CustomerTable({ items, hasFilter }: { items: Customer[]; hasFilt
                          <TableRow key={customer.id}>
                               <TableCell>
                                    <p className="font-medium">{customer.name}</p>
-                                   {customer.contactPerson && (
-                                        <p className="text-xs text-muted-foreground">Attn: {customer.contactPerson}</p>
-                                   )}
+                              </TableCell>
+                              <TableCell className="max-w-xs">
+                                   <p>{customer.contactPerson ?? "-"}</p>
                               </TableCell>
                               <TableCell>
                                    <p>{customer.phone ?? "-"}</p>
-                                   {customer.email && <p className="text-xs text-muted-foreground">{customer.email}</p>}
                               </TableCell>
                               <TableCell className="max-w-xs">
-                                   <p className="line-clamp-2">{customer.address ?? "-"}</p>
+                                   <p className="line-clamp-2">{customer.notes ?? "-"}</p>
                               </TableCell>
                               <TableCell>
                                    <StatusBadge active={customer.isActive} />
