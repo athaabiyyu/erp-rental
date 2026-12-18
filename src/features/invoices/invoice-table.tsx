@@ -10,6 +10,7 @@ import { CreatePaymentDialog } from "@/features/payments/create-payment-dialog";
 import { PaymentHistoryDialog } from "@/features/payments/payment-history-dialog";
 import type { BankOption } from "@/features/payments/types";
 import { VoidInvoiceDialog } from "./void-invoice-dialog";
+import { DeleteInvoiceButton } from "./delete-invoice-button";
 import type { InvoiceRow } from "./queries";
 
 export function InvoiceTable({
@@ -155,6 +156,11 @@ export function InvoiceTable({
                                                        </Button>
                                                   </VoidInvoiceDialog>
                                              )}
+                                             <DeleteInvoiceButton
+                                                  id={inv.id}
+                                                  code={inv.code}
+                                                  paymentCount={inv.payments.length}
+                                             />
                                         </div>
                                    </TableCell>
                               </TableRow>

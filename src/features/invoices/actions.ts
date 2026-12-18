@@ -191,3 +191,68 @@ export async function voidInvoice(id: string, input: unknown): Promise<ActionRes
      revalidatePath("/invoices/quotations");
      return { ok: true };
 }
+
+export async function deleteInvoicePermanently(id: string): Promise<ActionResult> {
+     const user = await requireUser();
+
+     try {
+          await db.$transaction(async (tx) => {
+               const invoice = await tx.invoice.findFirst({
+                    where: { id, deletedAt: null },
+                    include: invoiceFullInclude,
+               });
+               if (!invoice) throw new ActionError("Invoice tidak ditemukan.");
+
+               const payments = await tx.payment.findMany({
+                    where: { invoiceId: id },
+                    select: {
+                         id: true,
+                         paymentDate: true,
+                         amount: true,
+                         type: true,
+                         method: true,
+                         bankAccountId: true,
+                         notes: true,
+                         voidReason: true,
+                         voidedAt: true,
+                         createdAt: true,
+                    },
+               });
+               const paymentIds = payments.map((payment) => payment.id);
+               const activeMatches = paymentIds.length
+                    ? await tx.bankReconciliationMatch.count({
+                           where: {
+                                sourceType: "PAYMENT",
+                                sourceId: { in: paymentIds },
+                                unmatchedAt: null,
+                           },
+                      })
+                    : 0;
+               if (activeMatches > 0) {
+                    throw new ActionError("Unmatch pembayaran dari rekonsiliasi terlebih dahulu sebelum menghapus invoice.");
+               }
+
+               await writeAuditLog(tx, {
+                    actor: { id: user.id, name: user.name ?? undefined },
+                    action: "DELETE",
+                    entity: "Invoice",
+                    entityId: id,
+                    oldValue: { invoice: toSnapshot(invoice), payments },
+                    newValue: { permanentlyDeleted: true, paymentCount: payments.length },
+               });
+               await tx.payment.deleteMany({ where: { invoiceId: id } });
+               await tx.invoice.delete({ where: { id } });
+          });
+     } catch (e) {
+          if (e instanceof ActionError) return { ok: false, error: e.message };
+          console.error("deleteInvoicePermanently gagal:", e);
+          return { ok: false, error: "Gagal menghapus invoice permanen. Coba lagi." };
+     }
+
+     revalidatePath("/invoices/invoices");
+     revalidatePath("/invoices/quotations");
+     revalidatePath("/finance");
+     revalidatePath("/reports");
+     revalidatePath("/");
+     return { ok: true };
+}
