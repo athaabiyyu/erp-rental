@@ -10,7 +10,6 @@ export async function listDrivers({ q, status, page }: ListParams) {
                     OR: [
                          { name: { contains: q, mode: "insensitive" } },
                          { phone: { contains: q, mode: "insensitive" } },
-                         { simNumber: { contains: q, mode: "insensitive" } },
                     ],
                }
                : {}),

@@ -22,7 +22,7 @@ export function DriverTable({ items, hasFilter }: { items: Driver[]; hasFilter: 
                     <TableRow>
                          <TableHead>Driver</TableHead>
                          <TableHead>Telepon</TableHead>
-                         <TableHead>Nomor SIM</TableHead>
+                         <TableHead>Catatan</TableHead>
                          <TableHead>Status</TableHead>
                          <TableHead className="text-right">Aksi</TableHead>
                     </TableRow>
@@ -32,10 +32,11 @@ export function DriverTable({ items, hasFilter }: { items: Driver[]; hasFilter: 
                          <TableRow key={driver.id}>
                               <TableCell>
                                    <p className="font-medium">{driver.name}</p>
-                                   {driver.notes && <p className="line-clamp-1 text-xs text-muted-foreground">{driver.notes}</p>}
                               </TableCell>
                               <TableCell>{driver.phone ?? "-"}</TableCell>
-                              <TableCell>{driver.simNumber ?? "-"}</TableCell>
+                              <TableCell className="max-w-xs">
+                                   <p className="line-clamp-2">{driver.notes ?? "-"}</p>
+                              </TableCell>
                               <TableCell>
                                    <StatusBadge active={driver.isActive} />
                               </TableCell>

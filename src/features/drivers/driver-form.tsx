@@ -22,7 +22,6 @@ export type DriverFormData = {
      id: string;
      name: string;
      phone: string | null;
-     simNumber: string | null;
      notes: string | null;
 };
 
@@ -30,7 +29,6 @@ function toDefaults(driver?: DriverFormData): DriverInput {
      return {
           name: driver?.name ?? "",
           phone: driver?.phone ?? "",
-          simNumber: driver?.simNumber ?? "",
           notes: driver?.notes ?? "",
      };
 }
@@ -86,14 +84,9 @@ export function DriverFormDialog({
                               <Input id="name" autoFocus {...register("name")} />
                          </FormField>
 
-                         <div className="grid gap-4 sm:grid-cols-2">
-                              <FormField label="Telepon" htmlFor="phone" error={errors.phone?.message}>
-                                   <Input id="phone" inputMode="tel" {...register("phone")} />
-                              </FormField>
-                              <FormField label="Nomor SIM" htmlFor="simNumber" error={errors.simNumber?.message}>
-                                   <Input id="simNumber" {...register("simNumber")} />
-                              </FormField>
-                         </div>
+                         <FormField label="Telepon" htmlFor="phone" error={errors.phone?.message}>
+                              <Input id="phone" inputMode="tel" {...register("phone")} />
+                         </FormField>
 
                          <FormField label="Catatan" htmlFor="notes" error={errors.notes?.message}>
                               <Textarea id="notes" rows={2} {...register("notes")} />

@@ -21,7 +21,6 @@ export async function saveDriver(id: string | null, values: DriverInput): Promis
      const data = {
           name: v.name,
           phone: emptyToNull(v.phone),
-          simNumber: emptyToNull(v.simNumber),
           notes: emptyToNull(v.notes),
      };
 
