@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { isValidDateInput } from "@/lib/date-input";
-import { isValidRupiahInput, parseRupiahInput } from "@/lib/money";
+import { isValidDateInput } from "../date-input";
+import { isValidRupiahInput, parseRupiahInput } from "../money";
 import {
      MAX_QUOTATION_TOTAL,
      itemAmount,
      quotationSubtotal,
      type CalcItem,
-} from "@/lib/quotation-calc";
+} from "../quotation-calc";
 
 export const QUOTATION_STATUSES = [
      "DRAF",
@@ -35,7 +35,6 @@ const optionalDate = z
      .refine((v) => v === "" || isValidDateInput(v), "Tanggal tidak valid");
 
 const itemSchema = z.object({
-     description: z.string().trim().min(1, "Deskripsi wajib diisi").max(200, "Maksimal 200 karakter"),
      qty: z
           .string()
           .trim()

@@ -195,6 +195,7 @@ enum ServiceType {
   RENTAL
   TRAVEL
   TOUR
+  OTHER
 }
 
 enum BookingStatus {

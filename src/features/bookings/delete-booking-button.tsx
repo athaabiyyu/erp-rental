@@ -3,9 +3,10 @@
 import { useTransition } from "react";
 import { Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { deleteBooking } from "./actions";
 
-export function DeleteBookingButton({ id, code }: { id: string; code: string }) {
+export function DeleteBookingButton({ id, code, iconOnly = false }: { id: string; code: string; iconOnly?: boolean }) {
      const [isPending, startTransition] = useTransition();
 
      const handleClick = () => {
@@ -17,9 +18,16 @@ export function DeleteBookingButton({ id, code }: { id: string; code: string }) 
      };
 
      return (
-          <Button variant="ghost" size="sm" onClick={handleClick} disabled={isPending} className="text-destructive">
+          <Button
+               variant="ghost"
+               size="sm"
+               onClick={handleClick}
+               disabled={isPending}
+               className={cn("text-destructive", iconOnly && "h-8 w-8 px-2")}
+               aria-label={`Hapus booking ${code}`}
+          >
                {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-               Hapus
+               {!iconOnly && "Hapus"}
           </Button>
      );
 }

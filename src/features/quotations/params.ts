@@ -1,13 +1,16 @@
 import { QUOTATION_STATUSES, type QuotationStatusValue } from "@/lib/validations/quotation";
+import {
+     SERVICE_TYPES,
+     SERVICE_TYPE_LABEL,
+     type ServiceTypeValue,
+} from "@/lib/validations/booking";
 
-export const SERVICE_VALUES = ["RENTAL", "TRAVEL", "TOUR"] as const;
-export type ServiceValue = (typeof SERVICE_VALUES)[number];
+export const SERVICE_VALUES = SERVICE_TYPES;
+export type ServiceValue = ServiceTypeValue;
 
 export const SERVICE_FILTER_LABEL: Record<ServiceValue | "semua", string> = {
      semua: "Semua",
-     RENTAL: "Sewa Mobil",
-     TRAVEL: "Travel",
-     TOUR: "Tour",
+     ...SERVICE_TYPE_LABEL,
 };
 
 export type QuotationListParams = {

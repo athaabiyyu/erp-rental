@@ -23,38 +23,71 @@ export default async function BookingsPage({
   await requireUser();
 
   const params = parseBookingParams(await searchParams);
-  const [{ items, total, page, totalPages }, customers, serviceNames] = await Promise.all([
+  const [{ items, total, page, totalPages }, customers, serviceOptions] = await Promise.all([
     listBookings(params),
     listCustomerOptions(),
     listServiceOptions(),
   ]);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Suspense>
-          <SearchBox placeholder="Cari kode, customer, layanan, atau tujuan..." />
-        </Suspense>
-        <BookingFormDialog customers={customers} serviceNames={serviceNames}>
-          <Button>
-            <Plus className="h-4 w-4" />
+    <div className="space-y-4 pb-24 md:pb-0">
+      <div className="hidden items-center justify-between gap-4 md:flex">
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-2xl font-semibold">Daftar Booking</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Kelola pemesanan sewa mobil, travel antar kota, dan paket tour dalam satu tempat.
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="w-40 lg:w-64">
+            <Suspense>
+              <SearchBox placeholder="Cari kode, customer, layanan, atau tujuan..." />
+            </Suspense>
+          </div>
+          <BookingFormDialog customers={customers} serviceOptions={serviceOptions}>
+            <Button className="h-9">
+              <Plus className="h-4 w-4" />
+              Tambah Booking
+            </Button>
+          </BookingFormDialog>
+        </div>
+      </div>
+
+      <div className="hidden items-center justify-between gap-3 md:flex">
+        <BookingFilters basePath={BASE_PATH} params={params} mode="desktop" />
+        <p className="whitespace-nowrap text-xs text-muted-foreground">{total} booking</p>
+      </div>
+
+      <div className="flex items-center gap-2 md:hidden">
+        <div className="min-w-0 flex-1">
+          <Suspense>
+            <SearchBox placeholder="Cari kode, customer, layanan, atau tujuan..." />
+          </Suspense>
+        </div>
+        <BookingFilters basePath={BASE_PATH} params={params} mode="mobile" />
+      </div>
+      <p className="text-xs text-muted-foreground md:hidden">{total} booking</p>
+
+      <div className="md:hidden">
+        <BookingFormDialog customers={customers} serviceOptions={serviceOptions}>
+          <Button className="fixed bottom-4 right-4 z-20 h-12 rounded-full px-5 shadow-lg">
+            <Plus className="h-5 w-5" />
             Tambah Booking
           </Button>
         </BookingFormDialog>
       </div>
 
-      <BookingFilters basePath={BASE_PATH} params={params} />
-
-      <Card>
+      <Card className="overflow-hidden border-0 bg-transparent shadow-none md:border md:bg-card md:shadow-sm">
         <BookingTable
           items={items}
           customers={customers}
-          serviceNames={serviceNames}
-          hasFilter={params.q !== "" || params.status !== "semua" || params.service !== "semua"}
+          serviceOptions={serviceOptions}
+          hasFilter={params.q !== "" || params.service !== "semua"}
         />
+        <div className="border-t bg-transparent px-0 py-2 md:bg-muted/50 md:px-3">
+          <BookingPagination basePath={BASE_PATH} params={params} page={page} totalPages={totalPages} />
+        </div>
       </Card>
-
-      <BookingPagination basePath={BASE_PATH} params={params} page={page} totalPages={totalPages} total={total} />
     </div>
   );
 }

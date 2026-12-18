@@ -9,6 +9,7 @@ import { quotationSubtotal } from "@/lib/quotation-calc";
 import { daysBetween } from "@/lib/reminder-calc";
 import { COST_CATEGORY_LABEL } from "@/lib/validations/cost";
 import { EXPENSE_CATEGORY_LABEL } from "@/lib/validations/finance";
+import { SERVICE_TYPE_LABEL, type ServiceTypeValue } from "@/lib/validations/booking";
 import { db } from "@/lib/db";
 import { buildRevenueExpenseBuckets, sumAmountsInRange, type DateAmount } from "./report-calc";
 import type { ReportPeriod } from "./params";
@@ -83,7 +84,7 @@ function dateBounds(period: ReportPeriod) {
   return { from, to };
 }
 
-type RevenueRow = DateAmount & { serviceType: "RENTAL" | "TRAVEL" | "TOUR" };
+type RevenueRow = DateAmount & { serviceType: ServiceTypeValue };
 type ActivityRows = {
   revenue: RevenueRow[];
   hpp: DateAmount[];
@@ -257,8 +258,8 @@ function sum(rows: DateAmount[]): bigint {
   return rows.reduce((total, row) => total + row.amount, BigInt(0));
 }
 
-function serviceTypeLabel(value: "RENTAL" | "TRAVEL" | "TOUR"): string {
-  return { RENTAL: "Sewa Mobil", TRAVEL: "Travel", TOUR: "Tour" }[value];
+function serviceTypeLabel(value: ServiceTypeValue): string {
+  return SERVICE_TYPE_LABEL[value];
 }
 
 async function getProfitLoss(period: ReportPeriod): Promise<ReportDataset> {
@@ -270,7 +271,7 @@ async function getProfitLoss(period: ReportPeriod): Promise<ReportDataset> {
   const net = grossProfit(gross, operatingExpenses);
   const rows: ReportCell[][] = [
     ["Omzet (di luar PPN)", revenue],
-    ["HPP biaya booking", hpp],
+    ["HPP", hpp],
     ["Laba kotor", gross],
     ["Pengeluaran operasional", operatingExpenses],
     ["Laba bersih", net],

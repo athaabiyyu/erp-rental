@@ -18,10 +18,12 @@ describe("bookingSchema", () => {
                ...validBooking,
                customerName: "  PT Contoh  ",
                serviceName: "  Sewa Hiace  ",
+               serviceType: "OTHER",
           });
 
           expect(result.customerName).toBe("PT Contoh");
           expect(result.serviceName).toBe("Sewa Hiace");
+          expect(result.serviceType).toBe("OTHER");
      });
 
      it("requires customer and service names", () => {

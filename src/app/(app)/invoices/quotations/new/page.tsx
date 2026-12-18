@@ -30,7 +30,7 @@ export default async function NewQuotationPage({
                     periodEnd: selected?.endDate ?? "",
                     serviceName: "",
                     route: selected?.destination ?? "",
-                    items: [{ description: "", qty: "1", unitPrice: "" }],
+                    items: [{ qty: "1", unitPrice: "" }],
                },
           ],
      };

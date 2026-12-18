@@ -38,9 +38,9 @@ export function AccountTypeBadge({ type }: { type: "KAS" | "BANK" }) {
 
 const bookingStyles: Record<BookingStatusValue, string> = {
      BARU: "bg-slate-200 text-slate-600",
-     DIKONFIRMASI: "bg-sky-100 text-sky-700",
-     BERJALAN: "bg-amber-100 text-amber-700",
-     SELESAI: "bg-emerald-100 text-emerald-700",
+     DIKONFIRMASI: "bg-emerald-100 text-emerald-700",
+     BERJALAN: "bg-green-100 text-green-700",
+     SELESAI: "bg-slate-100 text-slate-600",
      DIBATALKAN: "bg-rose-100 text-rose-700",
 };
 
@@ -49,9 +49,10 @@ export function BookingStatusBadge({ status }: { status: BookingStatusValue }) {
 }
 
 const serviceStyles: Record<ServiceTypeValue, string> = {
-     RENTAL: "bg-indigo-100 text-indigo-700",
-     TRAVEL: "bg-teal-100 text-teal-700",
-     TOUR: "bg-orange-100 text-orange-700",
+     RENTAL: "bg-slate-100 text-slate-700",
+     TRAVEL: "bg-emerald-100 text-emerald-700",
+     TOUR: "bg-slate-200 text-slate-700",
+     OTHER: "bg-slate-100 text-slate-700",
 };
 
 export function ServiceTypeBadge({ type }: { type: ServiceTypeValue }) {

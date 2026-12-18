@@ -1,13 +1,16 @@
 import { z } from "zod";
 import { isValidDateInput } from "../date-input";
 
-export const SERVICE_TYPES = ["RENTAL", "TRAVEL", "TOUR"] as const;
+export const STANDARD_SERVICE_TYPES = ["RENTAL", "TRAVEL", "TOUR"] as const;
+export const SERVICE_TYPES = [...STANDARD_SERVICE_TYPES, "OTHER"] as const;
 export type ServiceTypeValue = (typeof SERVICE_TYPES)[number];
+export type StandardServiceTypeValue = (typeof STANDARD_SERVICE_TYPES)[number];
 
 export const SERVICE_TYPE_LABEL: Record<ServiceTypeValue, string> = {
      RENTAL: "Sewa Mobil",
      TRAVEL: "Travel",
      TOUR: "Tour",
+     OTHER: "Layanan lain",
 };
 
 export const BOOKING_STATUSES = ["BARU", "DIKONFIRMASI", "BERJALAN", "SELESAI", "DIBATALKAN"] as const;

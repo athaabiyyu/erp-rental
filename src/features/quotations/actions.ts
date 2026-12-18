@@ -53,7 +53,7 @@ function buildGroupsData(
           sortOrder: gi,
           items: {
                create: g.items.map((it, ii) => ({
-                    description: it.description,
+                    description: g.serviceName,
                     qty: Number(it.qty),
                     unitPrice: parseRupiahInput(it.unitPrice) ?? BigInt(0),
                     sortOrder: ii,

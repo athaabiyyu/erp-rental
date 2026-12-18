@@ -8,17 +8,17 @@
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
-    --primary: 217 91% 55%;
+    --primary: 164 88% 20%;
     --primary-foreground: 0 0% 100%;
-    --muted: 210 40% 96%;
+    --muted: 210 20% 93%;
     --muted-foreground: 215 16% 47%;
-    --accent: 214 32% 94%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 0 84% 60%;
+    --accent: 155 45% 93%;
+    --accent-foreground: 164 88% 20%;
+    --destructive: 0 75% 42%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 32% 91%;
-    --input: 214 32% 88%;
-    --ring: 217 91% 55%;
+    --border: 210 18% 89%;
+    --input: 210 18% 85%;
+    --ring: 164 88% 20%;
     --radius: 0.875rem;
   }
 
@@ -28,5 +28,22 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display), var(--font-sans), sans-serif;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
   }
 }

@@ -1,12 +1,12 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { buildPageMeta } from "@/lib/pagination";
+import { SERVICE_TYPE_LABEL, type ServiceTypeValue } from "@/lib/validations/booking";
 import type { BookingListParams } from "./params";
 
-export async function listBookings({ q, status, service, page }: BookingListParams) {
+export async function listBookings({ q, service, page }: BookingListParams) {
      const where: Prisma.BookingWhereInput = {
           deletedAt: null,
-          ...(status !== "semua" ? { status } : {}),
           ...(service !== "semua" ? { serviceType: service } : {}),
           ...(q
                ? {
@@ -48,9 +48,21 @@ export async function listCustomerOptions() {
 export async function listServiceOptions() {
      const services = await db.booking.findMany({
           where: { serviceName: { not: "" } },
-          select: { serviceName: true },
-          distinct: ["serviceName"],
+          select: { serviceType: true, serviceName: true },
+          distinct: ["serviceType", "serviceName"],
           orderBy: { serviceName: "asc" },
      });
-     return services.map(({ serviceName }) => serviceName);
+
+     const options = new Map<string, { name: string; serviceType: ServiceTypeValue }>();
+     for (const service of services) {
+          if (service.serviceType !== "OTHER" && service.serviceName === SERVICE_TYPE_LABEL[service.serviceType]) {
+               continue;
+          }
+          const key = service.serviceName.toLowerCase();
+          const existing = options.get(key);
+          if (!existing || service.serviceType === "OTHER") {
+               options.set(key, { name: service.serviceName, serviceType: service.serviceType });
+          }
+     }
+     return [...options.values()].sort((a, b) => a.name.localeCompare(b.name));
 }

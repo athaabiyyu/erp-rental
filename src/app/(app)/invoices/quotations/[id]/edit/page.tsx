@@ -28,7 +28,6 @@ export default async function EditQuotationPage({ params }: { params: Promise<{ 
                serviceName: g.serviceName,
                route: g.route ?? "",
                items: g.items.map((i) => ({
-                    description: i.description,
                     qty: String(i.qty),
                     unitPrice: bigintToInputString(i.unitPrice),
                })),

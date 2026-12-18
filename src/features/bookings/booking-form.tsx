@@ -19,15 +19,17 @@ import { FormField } from "@/components/data/form-field";
 import {
      BOOKING_STATUSES,
      BOOKING_STATUS_LABEL,
-     SERVICE_TYPES,
+     STANDARD_SERVICE_TYPES,
      SERVICE_TYPE_LABEL,
      bookingSchema,
      type BookingInput,
+     type ServiceTypeValue,
 } from "@/lib/validations/booking";
 import { saveBooking } from "./actions";
 
 export type BookingFormData = BookingInput & { id: string; customerId: string };
 export type CustomerOption = { id: string; name: string };
+export type ServiceOption = { name: string; serviceType: ServiceTypeValue };
 
 const ADD_CUSTOMER_OPTION = "__add_customer__";
 const ADD_SERVICE_OPTION = "__add_service__";
@@ -49,12 +51,12 @@ function toDefaults(booking?: BookingFormData): BookingInput {
 export function BookingFormDialog({
      booking,
      customers,
-     serviceNames,
+     serviceOptions,
      children,
 }: {
      booking?: BookingFormData;
      customers: CustomerOption[];
-     serviceNames: string[];
+     serviceOptions: ServiceOption[];
      children: React.ReactNode;
 }) {
      const [open, setOpen] = useState(false);
@@ -79,19 +81,61 @@ export function BookingFormDialog({
      if (booking && !customerOptions.some((customer) => customer.id === booking.customerId)) {
           customerOptions.unshift({ id: booking.customerId, name: booking.customerName });
      }
-     const availableServiceNames = [...serviceNames];
-     if (booking && !availableServiceNames.includes(booking.serviceName)) {
-          availableServiceNames.unshift(booking.serviceName);
+     const availableServiceOptions = [...serviceOptions];
+     if (
+          booking &&
+          !availableServiceOptions.some(
+               (service) => service.name === booking.serviceName && service.serviceType === booking.serviceType,
+          )
+     ) {
+          availableServiceOptions.unshift({ name: booking.serviceName, serviceType: booking.serviceType });
      }
-     const serviceOptions = availableServiceNames.map((name, index) => ({ value: `service-${index}`, name }));
+     const selectableServices = [
+          ...STANDARD_SERVICE_TYPES.map((serviceType) => ({
+               value: `category:${serviceType}`,
+               label: SERVICE_TYPE_LABEL[serviceType],
+               serviceType,
+               serviceName: SERVICE_TYPE_LABEL[serviceType],
+          })),
+          ...availableServiceOptions.map((service, index) => ({
+               value: `custom:${index}`,
+               label: STANDARD_SERVICE_TYPES.some(
+                    (serviceType) => SERVICE_TYPE_LABEL[serviceType].toLowerCase() === service.name.toLowerCase(),
+               )
+                    ? `${service.name} (Layanan lain)`
+                    : service.name,
+               serviceType: service.serviceType,
+               serviceName: service.name,
+          })),
+     ];
 
      const handleOpenChange = (next: boolean) => {
           if (next) {
                reset(toDefaults(booking));
                setServerError(null);
                setCustomerSelection(booking?.customerId ?? "");
-               const serviceIndex = booking ? availableServiceNames.indexOf(booking.serviceName) : -1;
-               setServiceSelection(serviceIndex >= 0 ? `service-${serviceIndex}` : "");
+               const standardService = booking
+                    ? STANDARD_SERVICE_TYPES.find(
+                           (serviceType) =>
+                                booking.serviceType === serviceType &&
+                                booking.serviceName === SERVICE_TYPE_LABEL[serviceType],
+                      )
+                    : undefined;
+               const serviceIndex = booking
+                    ? availableServiceOptions.findIndex(
+                           (service) =>
+                                service.name === booking.serviceName && service.serviceType === booking.serviceType,
+                      )
+                    : -1;
+               setServiceSelection(
+                    standardService
+                         ? `category:${standardService}`
+                         : serviceIndex >= 0
+                           ? `custom:${serviceIndex}`
+                           : booking
+                             ? ADD_SERVICE_OPTION
+                             : "",
+               );
           }
           setOpen(next);
      };
@@ -172,78 +216,84 @@ export function BookingFormDialog({
                               )}
                          </FormField>
 
-                         <div className="grid gap-4 sm:grid-cols-2">
-                              <FormField label="Kategori layanan" htmlFor="serviceType" error={errors.serviceType?.message}>
-                                   <Select id="serviceType" {...register("serviceType")}>
-                                        {SERVICE_TYPES.map((s) => (
-                                             <option key={s} value={s}>
-                                                  {SERVICE_TYPE_LABEL[s]}
-                                             </option>
-                                        ))}
-                                   </Select>
-                              </FormField>
-                              <FormField label="Status" htmlFor="status" error={errors.status?.message}>
-                                   <Select id="status" {...register("status")}>
-                                        {BOOKING_STATUSES.map((s) => (
-                                             <option key={s} value={s}>
-                                                  {BOOKING_STATUS_LABEL[s]}
-                                             </option>
-                                        ))}
-                                   </Select>
-                              </FormField>
-                         </div>
-
-                         <FormField label="Nama layanan" htmlFor="serviceName" error={errors.serviceName?.message}>
+                         <FormField
+                              label="Layanan"
+                              htmlFor={serviceSelection === ADD_SERVICE_OPTION ? "serviceName" : "serviceSelection"}
+                              error={errors.serviceName?.message ?? errors.serviceType?.message}
+                         >
                               {serviceSelection === ADD_SERVICE_OPTION ? (
                                    <div className="space-y-2">
                                         <Input
                                              id="serviceName"
                                              autoFocus
-                                             placeholder="Nama layanan baru..."
+                                             placeholder="Nama layanan lain..."
                                              {...register("serviceName")}
                                         />
+                                        <input type="hidden" {...register("serviceType")} />
                                         <Button
                                              type="button"
                                              variant="ghost"
                                              className="h-auto p-0 text-xs"
                                              onClick={() => {
                                                   setServiceSelection("");
+                                                  setValue("serviceType", "RENTAL", { shouldDirty: true });
                                                   setValue("serviceName", "", { shouldDirty: true });
+                                                  clearErrors("serviceType");
                                                   clearErrors("serviceName");
                                              }}
                                         >
-                                             Pilih layanan yang sudah ada
+                                             Pilih layanan dari daftar
                                         </Button>
                                    </div>
                               ) : (
                                    <>
                                         <Select
-                                             id="serviceName"
+                                             id="serviceSelection"
                                              value={serviceSelection}
                                              onChange={(event) => {
                                                   const selected = event.target.value;
                                                   setServiceSelection(selected);
-                                                  const service = serviceOptions.find((option) => option.value === selected);
-                                                  setValue("serviceName", service?.name ?? "", { shouldDirty: true });
+                                                  const service = selectableServices.find(
+                                                       (option) => option.value === selected,
+                                                  );
+                                                  const isOther = selected === ADD_SERVICE_OPTION;
+                                                  setValue("serviceType", isOther ? "OTHER" : service?.serviceType ?? "RENTAL", {
+                                                       shouldDirty: true,
+                                                  });
+                                                  setValue("serviceName", isOther ? "" : service?.serviceName ?? "", {
+                                                       shouldDirty: true,
+                                                  });
+                                                  clearErrors("serviceType");
                                                   clearErrors("serviceName");
                                              }}
                                         >
                                              <option value="">Pilih layanan...</option>
-                                             {serviceOptions.map((service) => (
+                                             {selectableServices.map((service) => (
                                                   <option key={service.value} value={service.value}>
-                                                       {service.name}
+                                                       {service.label}
                                                   </option>
                                              ))}
-                                             <option value={ADD_SERVICE_OPTION}>Lainnya / Tambah layanan baru</option>
+                                             <option value={ADD_SERVICE_OPTION}>Layanan lain / Tambah layanan baru</option>
                                         </Select>
+                                        <input type="hidden" {...register("serviceType")} />
                                         <input type="hidden" {...register("serviceName")} />
                                    </>
                               )}
                               {serviceSelection === ADD_SERVICE_OPTION && (
                                    <p className="mt-1 text-xs text-muted-foreground">
-                                        Layanan baru akan tersedia di dropdown untuk booking berikutnya.
+                                        Layanan baru akan tersedia di daftar untuk booking berikutnya.
                                    </p>
                               )}
+                         </FormField>
+
+                         <FormField label="Status" htmlFor="status" error={errors.status?.message}>
+                              <Select id="status" {...register("status")}>
+                                   {BOOKING_STATUSES.map((s) => (
+                                        <option key={s} value={s}>
+                                             {BOOKING_STATUS_LABEL[s]}
+                                        </option>
+                                   ))}
+                              </Select>
                          </FormField>
 
                          <div className="grid gap-4 sm:grid-cols-2">

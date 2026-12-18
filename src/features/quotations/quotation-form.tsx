@@ -30,7 +30,7 @@ export type BookingOption = {
      destination: string;
 };
 
-const EMPTY_ITEM = { description: "", qty: "1", unitPrice: "" };
+const EMPTY_ITEM = { qty: "1", unitPrice: "" };
 
 function GroupFields({
      form,
@@ -106,17 +106,11 @@ function GroupFields({
                     </p>
                     {items.fields.map((field, j) => {
                          const itemErrors = groupErrors?.items?.[j];
-                         const message =
-                              itemErrors?.description?.message ?? itemErrors?.qty?.message ?? itemErrors?.unitPrice?.message;
+                         const message = itemErrors?.qty?.message ?? itemErrors?.unitPrice?.message;
                          const amount = formItemAmount(watchedItems?.[j] ?? EMPTY_ITEM);
                          return (
                               <div key={field.id} className="space-y-1">
-                                   <div className="grid gap-2 sm:grid-cols-[1fr_5rem_9rem_8rem_auto] sm:items-center">
-                                        <Input
-                                             aria-label="Deskripsi"
-                                             placeholder="Deskripsi (mis. Start : Bandara Malang - Sby)"
-                                             {...register(`groups.${index}.items.${j}.description`)}
-                                        />
+                                   <div className="grid gap-2 sm:grid-cols-[5rem_9rem_8rem_auto] sm:items-center">
                                         <Input
                                              aria-label="Qty"
                                              placeholder="Qty"

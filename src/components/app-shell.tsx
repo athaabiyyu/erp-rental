@@ -30,7 +30,7 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r bg-card p-4 transition-transform lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r bg-card p-4 transition-transform",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
@@ -39,10 +39,6 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
             <p className="text-2xl font-bold tracking-tight">ERP</p>
             <p className="text-xs text-muted-foreground">Rental · Travel · Tour</p>
           </div>
-          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(false)}>
-            <X className="h-5 w-5" />
-            <span className="sr-only">Tutup menu</span>
-          </Button>
         </div>
 
         <nav className="mt-4 flex-1 space-y-1 overflow-y-auto">
@@ -53,7 +49,9 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  if (window.matchMedia("(max-width: 1023px)").matches) setOpen(false);
+                }}
                 className={cn(
                   "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                   active ? "bg-accent" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
@@ -82,11 +80,17 @@ export function AppShell({ user, logoutAction, children }: AppShellProps) {
         </div>
       </aside>
 
-      <div className="lg:pl-64">
+      <div className={cn("transition-[padding] duration-200", open ? "lg:pl-64" : "lg:pl-0")}>
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur sm:px-6">
-          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)}>
-            <Menu className="h-5 w-5" />
-            <span className="sr-only">Buka menu</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setOpen((current) => !current)}
+            aria-label={open ? "Tutup menu" : "Buka menu"}
+            aria-expanded={open}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <span className="sr-only">{open ? "Tutup menu" : "Buka menu"}</span>
           </Button>
           <h1 className="text-lg font-semibold">{current?.label ?? "ERP"}</h1>
         </header>
