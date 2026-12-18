@@ -5,6 +5,6 @@ export async function getCompanySetting() {
      return db.companySetting.upsert({
           where: { id: "main" },
           update: {},
-          create: { id: "main", name: "Raincar Nation Indonesia" },
+          create: { id: "main", name: "Raincarnation Indonesia" },
      });
 }

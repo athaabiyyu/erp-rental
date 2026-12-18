@@ -28,6 +28,28 @@ enum BankAccountType {
   BANK
 }
 
+enum CashTransactionDirection {
+  MASUK
+  KELUAR
+}
+
+enum ExpenseCategory {
+  OPERASIONAL
+  ADMINISTRASI
+  UTILITAS
+  PEMASARAN
+  PAJAK
+  TRANSPORTASI
+  LAINNYA
+}
+
+enum ReconciliationSourceType {
+  PAYMENT
+  COST_ITEM
+  EXPENSE
+  CASH_TRANSACTION
+}
+
 model User {
   id           String   @id @default(cuid())
   name         String
@@ -120,8 +142,12 @@ model BankAccount {
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
-  payments  Payment[]
-  costItems CostItem[]
+  payments        Payment[]
+  costItems       CostItem[]
+  expenses        Expense[]
+  transfers       CashTransaction[]    @relation("TransferBankAccount")
+  counterparts    CashTransaction[]    @relation("TransferCounterpartAccount")
+  reconciliations BankReconciliation[]
 
   @@index([isActive])
 }
@@ -387,6 +413,7 @@ model CostItem {
   description   String
   amount        BigInt
   costDate      DateTime     @db.Date
+  dueDate       DateTime?    @db.Date
   vendorId      String?
   vendor        Vendor?      @relation(fields: [vendorId], references: [id])
   status        CostStatus
@@ -401,6 +428,7 @@ model CostItem {
   @@index([bookingId])
   @@index([vendorId])
   @@index([status])
+  @@index([status, dueDate])
 }
 
 model VehicleAssignment {
@@ -441,4 +469,74 @@ model ServiceRecord {
 
   @@index([vehicleId, serviceDate])
   @@index([vendorId])
+}
+
+model Expense {
+  id            String          @id @default(cuid())
+  category      ExpenseCategory
+  description   String
+  amount        BigInt
+  expenseDate   DateTime        @db.Date
+  bankAccountId String
+  bankAccount   BankAccount     @relation(fields: [bankAccountId], references: [id])
+  notes         String?
+  deletedAt     DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([bankAccountId, expenseDate])
+  @@index([category])
+  @@index([deletedAt])
+}
+
+model CashTransaction {
+  id                   String                   @id @default(cuid())
+  transferId           String
+  direction            CashTransactionDirection
+  amount               BigInt
+  transactionDate      DateTime                 @db.Date
+  bankAccountId        String
+  bankAccount          BankAccount              @relation("TransferBankAccount", fields: [bankAccountId], references: [id])
+  counterpartAccountId String
+  counterpartAccount   BankAccount              @relation("TransferCounterpartAccount", fields: [counterpartAccountId], references: [id])
+  notes                String?
+  deletedAt            DateTime?
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+
+  @@unique([transferId, direction])
+}
+
+model BankReconciliation {
+  id               String                    @id @default(cuid())
+  bankAccountId    String
+  bankAccount      BankAccount               @relation(fields: [bankAccountId], references: [id])
+  periodStart      DateTime                  @db.Date
+  periodEnd        DateTime                  @db.Date
+  statementBalance BigInt
+  systemBalance    BigInt
+  difference       BigInt
+  notes            String?
+  createdAt        DateTime                  @default(now())
+  matches          BankReconciliationMatch[]
+
+  @@index([bankAccountId, periodEnd])
+}
+
+model BankReconciliationMatch {
+  id               String                   @id @default(cuid())
+  reconciliationId String
+  reconciliation   BankReconciliation       @relation(fields: [reconciliationId], references: [id], onDelete: Cascade)
+  sourceType       ReconciliationSourceType
+  sourceId         String
+  transactionDate  DateTime                 @db.Date
+  direction        CashTransactionDirection
+  amount           BigInt
+  description      String
+  unmatchedAt      DateTime?
+  createdAt        DateTime                 @default(now())
+
+  @@index([reconciliationId])
+  @@index([sourceType, sourceId])
+  @@index([unmatchedAt])
 }

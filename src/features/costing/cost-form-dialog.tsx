@@ -29,6 +29,7 @@ function defaults(cost?: CostRow): CostValues {
                description: cost.description,
                amount: cost.amount,
                costDate: cost.costDate,
+               dueDate: cost.dueDate,
                status: cost.status,
                vendorId: cost.vendorId,
                paidDate: cost.paidDate,
@@ -42,6 +43,7 @@ function defaults(cost?: CostRow): CostValues {
           description: "",
           amount: "",
           costDate: today,
+          dueDate: "",
           status: "LUNAS",
           vendorId: "",
           paidDate: today,
@@ -123,6 +125,12 @@ export function CostFormDialog({
                                    <Input id="costDate" type="date" {...register("costDate")} />
                               </FormField>
                          </div>
+
+                         {status === "UTANG" && (
+                              <FormField label="Tanggal jatuh tempo" htmlFor="dueDate" error={errors.dueDate?.message}>
+                                   <Input id="dueDate" type="date" {...register("dueDate")} />
+                              </FormField>
+                         )}
 
                          <FormField label="Deskripsi" htmlFor="description" error={errors.description?.message}>
                               <Input id="description" placeholder="mis. Solar Surabaya-Jakarta" {...register("description")} />

@@ -37,4 +37,18 @@ describe("cash-calc", () => {
                BigInt(-15),
           ]);
      });
+
+     it("transfer antara dua rekening tidak mengubah total saldo gabungan", () => {
+          const amount = BigInt(750000);
+          const sourceBalance = cashTotals(BigInt(900000), [
+               { id: "transfer-out", date: "2026-01-01", direction: "KELUAR", amount, description: "Transfer" },
+          ]).balance;
+          const destinationBalance = cashTotals(BigInt(100000), [
+               { id: "transfer-in", date: "2026-01-01", direction: "MASUK", amount, description: "Transfer" },
+          ]).balance;
+
+          expect(sourceBalance).toBe(BigInt(150000));
+          expect(destinationBalance).toBe(BigInt(850000));
+          expect(sourceBalance + destinationBalance).toBe(BigInt(1000000));
+     });
 });

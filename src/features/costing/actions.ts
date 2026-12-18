@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { writeAuditLog } from "@/lib/audit";
+import { assertNotReconciled } from "@/features/finance/reconciliation-guards";
 import type { ActionResult } from "@/lib/action-result";
 import { emptyToNull } from "@/lib/text";
 import { parseRupiahInput } from "@/lib/money";
@@ -18,6 +19,7 @@ type Refs = { vendorId: string | null; bankAccountId: string | null };
 function toCostData(v: CostValues) {
      const amount = parseRupiahInput(v.amount);
      const costDate = parseDateInput(v.costDate);
+     const dueDate = v.dueDate === "" ? null : parseDateInput(v.dueDate);
      if (amount === null || costDate === null) throw new ActionError("Data tidak valid.");
      const paid = v.status === "LUNAS";
      return {
@@ -25,6 +27,7 @@ function toCostData(v: CostValues) {
           description: v.description,
           amount,
           costDate,
+          dueDate,
           status: v.status,
           vendorId: emptyToNull(v.vendorId),
           paidDate: paid ? parseDateInput(v.paidDate) : null,
@@ -91,6 +94,12 @@ export async function updateCost(id: string, input: CostValues): Promise<ActionR
           const bookingId = await db.$transaction(async (tx) => {
                const old = await tx.costItem.findFirst({ where: { id, deletedAt: null } });
                if (!old) throw new ActionError("Biaya tidak ditemukan.");
+               try {
+                    await assertNotReconciled(tx, "COST_ITEM", [id]);
+               } catch (error) {
+                    if (error instanceof Error) throw new ActionError(error.message);
+                    throw error;
+               }
                const data = toCostData(parsed.data);
                await assertRefs(tx, data, old);
                const updated = await tx.costItem.update({ where: { id }, data });
@@ -119,6 +128,12 @@ export async function deleteCost(id: string): Promise<ActionResult> {
           const bookingId = await db.$transaction(async (tx) => {
                const old = await tx.costItem.findFirst({ where: { id, deletedAt: null } });
                if (!old) throw new ActionError("Biaya tidak ditemukan.");
+               try {
+                    await assertNotReconciled(tx, "COST_ITEM", [id]);
+               } catch (error) {
+                    if (error instanceof Error) throw new ActionError(error.message);
+                    throw error;
+               }
                const updated = await tx.costItem.update({ where: { id }, data: { deletedAt: new Date() } });
                await writeAuditLog(tx, {
                     actor,
@@ -147,6 +162,12 @@ export async function markCostPaid(id: string, input: MarkPaidValues): Promise<A
           const bookingId = await db.$transaction(async (tx) => {
                const old = await tx.costItem.findFirst({ where: { id, deletedAt: null } });
                if (!old) throw new ActionError("Biaya tidak ditemukan.");
+               try {
+                    await assertNotReconciled(tx, "COST_ITEM", [id]);
+               } catch (error) {
+                    if (error instanceof Error) throw new ActionError(error.message);
+                    throw error;
+               }
                if (old.status !== "UTANG") throw new ActionError("Biaya ini sudah lunas.");
                const paidDate = parseDateInput(parsed.data.paidDate);
                if (paidDate === null) throw new ActionError("Tanggal bayar tidak valid.");

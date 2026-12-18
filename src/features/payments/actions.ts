@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/session";
 import type { ActionResult } from "@/lib/action-result";
 import { emptyToNull } from "@/lib/text";
 import { writeAuditLog } from "@/lib/audit";
+import { assertNotReconciled } from "@/features/finance/reconciliation-guards";
 import { dateToInputValue, parseDateInput } from "@/lib/date-input";
 import { formatRupiah } from "@/lib/format";
 import { parseRupiahInput } from "@/lib/money";
@@ -120,6 +121,12 @@ export async function voidPayment(id: string, input: unknown): Promise<ActionRes
                });
                if (!existing) throw new ActionError("Pembayaran tidak ditemukan.");
                if (existing.voidedAt) throw new ActionError("Pembayaran ini sudah dibatalkan.");
+               try {
+                    await assertNotReconciled(tx, "PAYMENT", [id]);
+               } catch (error) {
+                    if (error instanceof Error) throw new ActionError(error.message);
+                    throw error;
+               }
 
                await tx.payment.update({
                     where: { id },

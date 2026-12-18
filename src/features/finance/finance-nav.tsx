@@ -82,3 +82,40 @@ export function FinancePagination({
           </div>
      );
 }
+
+export function FinanceListPagination({
+     basePath,
+     q,
+     page,
+     totalPages,
+     total,
+}: {
+     basePath: string;
+     q: string;
+     page: number;
+     totalPages: number;
+     total: number;
+}) {
+     const href = (target: number) =>
+          buildHref(basePath, { q: q || undefined, page: target === 1 ? undefined : target });
+     const linkClass = buttonVariants({ variant: "outline", size: "sm" });
+     const disabledClass = cn(linkClass, "pointer-events-none opacity-50");
+
+     return (
+          <div className="flex items-center justify-between border-t p-3 text-sm">
+               <span className="text-muted-foreground">{total} data · Halaman {page} dari {totalPages}</span>
+               <div className="flex gap-2">
+                    {page > 1 ? (
+                         <Link href={href(page - 1)} className={linkClass}>Sebelumnya</Link>
+                    ) : (
+                         <span className={disabledClass}>Sebelumnya</span>
+                    )}
+                    {page < totalPages ? (
+                         <Link href={href(page + 1)} className={linkClass}>Berikutnya</Link>
+                    ) : (
+                         <span className={disabledClass}>Berikutnya</span>
+                    )}
+               </div>
+          </div>
+     );
+}

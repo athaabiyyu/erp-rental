@@ -50,6 +50,11 @@ export function CostTable({
                               <TableCell>
                                    <p className="max-w-[18rem] text-sm">{c.description}</p>
                                    {c.notes && <p className="max-w-[18rem] text-xs text-muted-foreground">{c.notes}</p>}
+                                   {c.status === "UTANG" && (
+                                        <p className="text-xs text-muted-foreground">
+                                             Jatuh tempo: {c.dueDate ? formatTanggal(c.dueDate) : "belum dicatat"}
+                                        </p>
+                                   )}
                               </TableCell>
                               <TableCell className="text-sm">{c.vendorName || "-"}</TableCell>
                               <TableCell className="whitespace-nowrap text-right font-medium">{formatRupiah(BigInt(c.amount))}</TableCell>

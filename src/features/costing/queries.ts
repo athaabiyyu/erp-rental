@@ -92,6 +92,7 @@ export type CostRow = {
      description: string;
      amount: string;
      costDate: string;
+     dueDate: string;
      vendorId: string;
      vendorName: string;
      status: CostStatusValue;
@@ -127,6 +128,7 @@ export async function getBookingCosting(id: string) {
           description: c.description,
           amount: bigintToInputString(c.amount),
           costDate: dateToInputValue(c.costDate),
+          dueDate: dateToInputValue(c.dueDate),
           vendorId: c.vendorId ?? "",
           vendorName: c.vendor?.name ?? "",
           status: c.status,

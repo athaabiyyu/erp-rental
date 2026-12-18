@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { isValidDateInput } from "@/lib/date-input";
-import { parseRupiahInput } from "@/lib/money";
+import { isValidDateInput } from "../date-input";
+import { parseRupiahInput } from "../money";
 
 export const COST_CATEGORIES = [
      "BBM",
@@ -54,6 +54,7 @@ export const costSchema = z
                     return n !== null && n > BigInt(0);
                }, "Jumlah tidak valid (harus lebih dari 0, maksimal 15 digit)"),
           costDate: requiredDate,
+          dueDate: z.string().trim(),
           status: z.enum(COST_STATUSES),
           vendorId: z.string().trim(),
           paidDate: z.string().trim(),
@@ -63,6 +64,12 @@ export const costSchema = z
      .superRefine((v, ctx) => {
           if (v.status === "UTANG" && v.vendorId === "") {
                ctx.addIssue({ code: "custom", path: ["vendorId"], message: "Vendor wajib dipilih untuk biaya berstatus utang" });
+          }
+          if (v.status === "UTANG" && !isValidDateInput(v.dueDate)) {
+               ctx.addIssue({ code: "custom", path: ["dueDate"], message: "Tanggal jatuh tempo wajib diisi untuk biaya berstatus utang" });
+          }
+          if (v.dueDate !== "" && !isValidDateInput(v.dueDate)) {
+               ctx.addIssue({ code: "custom", path: ["dueDate"], message: "Tanggal jatuh tempo tidak valid" });
           }
           if (v.status === "LUNAS" && !isValidDateInput(v.paidDate)) {
                ctx.addIssue({ code: "custom", path: ["paidDate"], message: "Tanggal bayar wajib diisi untuk biaya lunas" });
